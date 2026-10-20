@@ -7,6 +7,7 @@ import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/utils/user_message.dart';
 import 'package:welcometothedisco/friends/open_profile.dart';
+import 'package:welcometothedisco/friends/confirm_unfollow.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -379,31 +380,42 @@ class _UserResultRow extends StatefulWidget {
 }
 
 class _UserResultRowState extends State<_UserResultRow> {
-  // Local optimistic flag — true once the user taps Follow in this session.
-  bool _added = false;
+  // Set by this row's own follow/unfollow, so the button flips immediately
+  // instead of waiting for the parent's live friends list to catch up.
+  bool? _localFollowing;
   bool _loading = false;
   bool _pressed = false;
 
-  // True when already followed (from DB) OR just followed in this session.
   bool get _isFollowing =>
-      widget.followedUids.contains(widget.user.id) || _added;
+      _localFollowing ?? widget.followedUids.contains(widget.user.id);
 
+  /// Follow, or (from "Following") unfollow after confirming.
   Future<void> _handleFollow() async {
-    if (_isFollowing || _loading) return;
+    if (_loading) return;
+    final unfollow = _isFollowing;
+    if (unfollow && !await confirmUnfollow(context, widget.user.username)) return;
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
-      await FirebaseService.addFriend(
-        friendUid: widget.user.id,
-        friendUsername: widget.user.username,
-        friendAvatarPath: widget.user.avatarPath,
-      );
-      if (mounted) setState(() => _added = true);
+      if (unfollow) {
+        await FirebaseService.removeFriend(widget.user.id);
+      } else {
+        await FirebaseService.addFriend(
+          friendUid: widget.user.id,
+          friendUsername: widget.user.username,
+          friendAvatarPath: widget.user.avatarPath,
+        );
+      }
+      if (mounted) setState(() => _localFollowing = !unfollow);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            userMessage(e, fallback: "Couldn't follow. Please try again."),
+            userMessage(e,
+                fallback: unfollow
+                    ? "Couldn't unfollow. Please try again."
+                    : "Couldn't follow. Please try again."),
             style: const TextStyle(fontSize: 13),
           ),
           backgroundColor: AppTheme.gradientEnd.withValues(alpha: 0.85),

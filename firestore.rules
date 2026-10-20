@@ -100,10 +100,20 @@ service cloud.firestore {
           && notifData().get('read', false) == false
           && (isFollowNotif() || isInviteNotif() || isMentionNotif());
 
-        // Only the recipient can update — restricted to marking as read only
-        allow update: if request.auth != null
-          && request.auth.uid == userId
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+        allow update: if request.auth != null && (
+          // The recipient marks it read.
+          request.auth.uid == userId
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          // A re-follow (after an unfollow) rewrites the follower's own follow
+          // notification as new and unread, under the same checks as a create.
+          // At most once an hour, so follow/unfollow loops can't keep
+          // re-alerting the recipient.
+          || resource.data.get('type', '') == 'follow'
+            && userId != request.auth.uid
+            && notifData().get('read', false) == false
+            && isFollowNotif()
+            && request.time > resource.data.timestamp + duration.value(1, 'h')
+        );
       }
     }
 

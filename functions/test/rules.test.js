@@ -204,6 +204,43 @@ describeEmulator("notifications", () => {
       .set(follow({ read: true })));
   });
 
+  describe("re-follow (rewriting your own follow notification)", () => {
+    const Timestamp = () => require("firebase/compat/app").default.firestore.Timestamp;
+    const seedOld = (minutesAgo, extra = {}) => seed("users/bob/notifications/alice", {
+      ...follow({ read: true }),
+      timestamp: Timestamp().fromMillis(Date.now() - minutesAgo * 60 * 1000),
+      ...extra,
+    });
+    const refollow = (user, over = {}) => asUser(user).doc("users/bob/notifications/alice")
+      .set(follow({ timestamp: fieldValue().serverTimestamp(), ...over }));
+
+    test("after an hour, the follower may re-send it as new and unread", async () => {
+      await seedOld(90);
+      await assertSucceeds(refollow("alice"));
+    });
+
+    test("within the hour it's rejected (no follow/unfollow spam)", async () => {
+      await seedOld(10);
+      await assertFails(refollow("alice"));
+    });
+
+    test("nobody else can rewrite someone's follow notification", async () => {
+      await seedOld(90);
+      await assertFails(refollow("mallory", { followerID: "mallory" }));
+    });
+
+    test("a re-follow must still pass the create checks", async () => {
+      await seedOld(90);
+      await assertFails(refollow("alice", { read: true }));
+      await assertFails(refollow("alice", { message: "click this" }));
+    });
+
+    test("the recipient can still mark it read", async () => {
+      await seedOld(10, { read: false });
+      await assertSucceeds(asUser("bob").doc("users/bob/notifications/alice").update({ read: true }));
+    });
+  });
+
   describe("invite", () => {
     beforeEach(() => seed("versus/v1",
       { type: "collaboration", status: "incomplete", authorID: "alice", collaboratorID: "bob" }));

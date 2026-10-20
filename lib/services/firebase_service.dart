@@ -178,6 +178,26 @@ class FirebaseService {
     debugPrint('[FirebaseService] addFriend → followed $friendUid');
   }
 
+  // ── Remove a friend from the current user's friends array ────────────────
+  /// Unfollows [friendUid]. Entries are `{uid, username, avatar_path}` maps
+  /// captured at follow time, so arrayRemove (which needs the exact map) would
+  /// miss anyone who has changed their username or avatar since; the list is
+  /// rewritten without that UID instead, in a transaction.
+  static Future<void> removeFriend(String friendUid) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) throw Exception('User not logged in');
+    final ref = _firestore.collection('users').doc(uid);
+    await _firestore.runTransaction((tx) async {
+      final snap = await tx.get(ref);
+      final friends = snap.data()?['friends'] as List<dynamic>? ?? const [];
+      final kept = friends
+          .where((e) => (e is Map ? e['uid'] : e) != friendUid)
+          .toList();
+      if (kept.length != friends.length) tx.update(ref, {'friends': kept});
+    });
+    debugPrint('[FirebaseService] removeFriend → unfollowed $friendUid');
+  }
+
   // ── Write a follow notification to the followed user's subcollection ───────
   /// Uses the follower's UID as the doc ID so one follower can only ever
   /// produce a single notification doc per recipient (no duplicates).

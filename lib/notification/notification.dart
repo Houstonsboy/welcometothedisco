@@ -12,6 +12,7 @@ import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:welcometothedisco/utils/user_message.dart';
 import 'package:welcometothedisco/friends/open_profile.dart';
+import 'package:welcometothedisco/friends/confirm_unfollow.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -498,22 +499,39 @@ class _FollowNotificationRow extends StatefulWidget {
 }
 
 class _FollowNotificationRowState extends State<_FollowNotificationRow> {
-  bool _added = false;
+  // Set by this row's own follow/unfollow, so the button flips immediately
+  // instead of waiting for the page's live friends list to catch up.
+  bool? _localFollowing;
   bool _loading = false;
 
-  bool get _isFollowing => widget.isFollowing || _added;
+  bool get _isFollowing => _localFollowing ?? widget.isFollowing;
 
+  /// Follow back, or (from "Following") unfollow after confirming.
   Future<void> _handleFollowBack() async {
-    if (_isFollowing || _loading) return;
+    if (_loading) return;
+    final unfollow = _isFollowing;
+    if (unfollow &&
+        !await confirmUnfollow(context, widget.notification.followerUsername)) {
+      return;
+    }
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
-      await widget.onFollowBack();
-      if (mounted) setState(() => _added = true);
+      if (unfollow) {
+        await FirebaseService.removeFriend(widget.notification.followerID);
+      } else {
+        await widget.onFollowBack();
+      }
+      if (mounted) setState(() => _localFollowing = !unfollow);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(userMessage(e, fallback: "Couldn't follow back. Please try again."),
+          content: Text(
+              userMessage(e,
+                  fallback: unfollow
+                      ? "Couldn't unfollow. Please try again."
+                      : "Couldn't follow back. Please try again."),
               style: const TextStyle(fontSize: 13)),
           backgroundColor: _kPink.withValues(alpha: 0.85),
           behavior: SnackBarBehavior.floating,
