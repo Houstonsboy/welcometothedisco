@@ -181,13 +181,26 @@ Future<void> _openPostFromNotification(
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
+  /// The app starts with the splash as its only route. `initialRoute: '/splash'`
+  /// made Flutter also push the prefix route '/' underneath it, so the
+  /// splash's pushReplacementNamed('/') left two app shells stacked. The top
+  /// one showed a back arrow next to "Welcome to the Disco" that only revealed
+  /// the hidden duplicate, which meanwhile ran its own auth listener and
+  /// Inbox loads.
+  static List<Route<dynamic>> initialRoutes(String _) => [
+        MaterialPageRoute<void>(
+          builder: (_) => const SplashScreen(),
+          settings: const RouteSettings(name: '/splash'),
+        ),
+      ];
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.appTheme(),
-      initialRoute: '/splash',
+      onGenerateInitialRoutes: initialRoutes,
       navigatorObservers: [inboxRouteObserver],
       routes: {
         '/splash': (_) => const SplashScreen(),
