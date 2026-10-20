@@ -24,6 +24,15 @@ class UsernameTakenException implements Exception {
   String toString() => 'The username "$username" is already taken.';
 }
 
+/// Outcome of [FirebaseService.upsertPoll].
+enum PollSaveResult {
+  saved,
+
+  /// New poll with fewer than 2 decided head-to-head rounds: nothing stored yet.
+  tooFewRounds,
+  failed,
+}
+
 /// One page of the Inbox from [FirebaseService.getInboxVersusPage]; pass it
 /// back as `after` to fetch the next page.
 class InboxPage {
@@ -1216,8 +1225,9 @@ class FirebaseService {
   ///
   /// Gate: for new documents, skips if fewer than [_minRoundsToSave] non-bonus
   /// rounds have been decided (winner != null). Existing documents are always
-  /// updated so in-progress state is preserved.
-  static Future<void> upsertPoll({
+  /// updated so in-progress state is preserved. Returns what happened, so the
+  /// voter can be told when their vote isn't being stored.
+  static Future<PollSaveResult> upsertPoll({
     required String versusId,
     required String pairKey,
     required String entityType,
@@ -1236,7 +1246,7 @@ class FirebaseService {
     final uid = voterId.trim();
     if (vid.isEmpty || uid.isEmpty) {
       debugPrint('[FirebaseService] upsertPoll → skipped: empty versusId or voterId');
-      return;
+      return PollSaveResult.failed;
     }
 
     final docId = '${vid}_$uid';
@@ -1262,7 +1272,7 @@ class FirebaseService {
             '[FirebaseService] upsertPoll → skipped: only $decidedRounds '
             'non-bonus round(s) decided (min $_minRoundsToSave)',
           );
-          return;
+          return PollSaveResult.tooFewRounds;
         }
         await ref.set({
           'versus_id':   vid,
@@ -1310,8 +1320,10 @@ class FirebaseService {
         });
         debugPrint('[FirebaseService] upsertPoll → updated $docId');
       }
+      return PollSaveResult.saved;
     } catch (e) {
       debugPrint('[FirebaseService] upsertPoll($docId) failed: $e');
+      return PollSaveResult.failed;
     }
   }
 

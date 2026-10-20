@@ -16,6 +16,7 @@ import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:welcometothedisco/versus/poll_save_feedback.dart';
   import 'package:welcometothedisco/utils/pair_utils.dart';
   import 'package:welcometothedisco/services/user_profile_cache_service.dart';
   import 'package:welcometothedisco/theme/app_theme.dart';
@@ -76,7 +77,10 @@ class ArtistVersusPlayground extends StatefulWidget {
 }
 
 class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
+    with TickerProviderStateMixin, WidgetsBindingObserver, PollSaveFeedback {
+  @override
+  void showVoteMessage(String message) => _showPlaybackSnack(message);
+
     final GlobalKey _shareCardKey = GlobalKey();
   bool _shareCardOffstage = true;
   final SpotifyApi _api = SpotifyApi();
@@ -641,7 +645,7 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
 
       final pairKey = makePairKey(_versus.artist1ID, _versus.artist2ID);
 
-      await FirebaseService.upsertPoll(
+      final saved = await FirebaseService.upsertPoll(
         versusId:    _resolvedVersusId,
         pairKey:     pairKey,
         entityType:  'artist',
@@ -656,6 +660,7 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
         completionPercentage:  doc.completionPercentage,
         unvotedCount:          doc.unvotedCount,
       );
+      reportPollSave(saved);
     }
 
     // ── Function 2: Back navigation hook ─────────────────────────────────────

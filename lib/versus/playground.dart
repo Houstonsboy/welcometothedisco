@@ -21,6 +21,7 @@ import 'package:welcometothedisco/widgets/versus_share_card.dart';
 import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:welcometothedisco/versus/poll_save_feedback.dart';
 
 const _kDefaultColor1 = AppTheme.gradientStart;
 const _kDefaultColor2 = AppTheme.gradientEnd;
@@ -72,7 +73,10 @@ class VersusPlayground extends StatefulWidget {
 }
 
 class _VersusPlaygroundState extends State<VersusPlayground>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, PollSaveFeedback {
+  @override
+  void showVoteMessage(String message) => _showPlaybackSnack(message);
+
   final GlobalKey _shareCardKey = GlobalKey();
   bool _shareCardOffstage = true;
   final SpotifyApi _api = SpotifyApi();
@@ -593,7 +597,7 @@ class _VersusPlaygroundState extends State<VersusPlayground>
 
     final pairKey = makePairKey(album1Id, album2Id);
 
-    await FirebaseService.upsertPoll(
+    final saved = await FirebaseService.upsertPoll(
       versusId:    _resolvedVersusId,
       pairKey:     pairKey,
       entityType:  'album',
@@ -608,6 +612,7 @@ class _VersusPlaygroundState extends State<VersusPlayground>
       completionPercentage:  completion,
       unvotedCount:          unvoted,
     );
+    reportPollSave(saved);
   }
 
   // ── Vote logic ────────────────────────────────────────────────────────────
@@ -911,6 +916,10 @@ class _VersusPlaygroundState extends State<VersusPlayground>
 
   @override
   void dispose() {
+    // Flush a pending auto-save: cancelling it alone lost a vote cast less
+    // than 800 ms before leaving. The sync reads the comment controllers
+    // before its first await, so disposing them below is safe.
+    if (_pollDebounce?.isActive ?? false) unawaited(_syncPollToFirestore());
     _pollDebounce?.cancel();
     _nowPlayingSub?.cancel();
     _pulseController.dispose();
