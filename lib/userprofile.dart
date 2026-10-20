@@ -15,6 +15,8 @@ import 'package:welcometothedisco/versus/versus_history.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:welcometothedisco/utils/user_message.dart';
+import 'package:welcometothedisco/friends/friends_list_page.dart';
+import 'package:welcometothedisco/widgets/tap_target.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -569,9 +571,20 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           ),
                         ),
                   const SizedBox(height: 10),
-                  _statPill(
-                    value: '$friendCount',
-                    label: friendCount == 1 ? 'friend' : 'friends',
+                  TapTarget(
+                    label: '$friendCount ${friendCount == 1 ? 'friend' : 'friends'}. Show list',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => FriendsListPage(
+                          title: 'Your friends',
+                          friends: user?.friends ?? const [],
+                        ),
+                      ),
+                    ),
+                    child: _statPill(
+                      value: '$friendCount',
+                      label: friendCount == 1 ? 'friend' : 'friends',
+                    ),
                   ),
                 ],
               ),

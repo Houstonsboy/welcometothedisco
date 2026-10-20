@@ -8,6 +8,8 @@ import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/versus/versus_history.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:welcometothedisco/friends/follow_button.dart';
+import 'package:welcometothedisco/friends/friends_list_page.dart';
+import 'package:welcometothedisco/widgets/tap_target.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -223,9 +225,22 @@ class _FriendProfilePageState extends State<FriendProfilePage> {
                         const SizedBox(height: 10),
                         Row(
                           children: [
-                            _statPill(
-                              value: '$friendCount',
-                              label: friendCount == 1 ? 'friend' : 'friends',
+                            TapTarget(
+                              label: '$friendCount ${friendCount == 1 ? 'friend' : 'friends'}. Show list',
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => FriendsListPage(
+                                    title: user.username.isNotEmpty
+                                        ? "${user.username}'s friends"
+                                        : 'Friends',
+                                    friends: user.friends,
+                                  ),
+                                ),
+                              ),
+                              child: _statPill(
+                                value: '$friendCount',
+                                label: friendCount == 1 ? 'friend' : 'friends',
+                              ),
                             ),
                             const Spacer(),
                             FollowButton(
