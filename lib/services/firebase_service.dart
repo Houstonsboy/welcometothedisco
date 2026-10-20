@@ -70,13 +70,23 @@ class FirebaseService {
   }
 
   // ── Fetch current logged in user ──────────────────────────────────────────
+  static DateTime? _lastBackgroundProfileRefresh;
+
   static Future<UserModel?> getCurrentUser() async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return null;
     final cached = await UserProfileCacheService.readUser(expectedUid: uid);
     if (cached != null) {
-      // Refresh cache in background so data self-heals if profile changed.
-      unawaited(_fetchCurrentUserFromFirestore(uid));
+      // Refresh the cache in the background so it self-heals if the profile
+      // changed elsewhere, at most once a minute: many screens call this, and
+      // the live profile stream already keeps the cache current while open.
+      // Profile edits refresh it explicitly, so they're never delayed by this.
+      final now = DateTime.now();
+      final last = _lastBackgroundProfileRefresh;
+      if (last == null || now.difference(last) > const Duration(minutes: 1)) {
+        _lastBackgroundProfileRefresh = now;
+        unawaited(_fetchCurrentUserFromFirestore(uid));
+      }
       return cached;
     }
     return _fetchCurrentUserFromFirestore(uid);
