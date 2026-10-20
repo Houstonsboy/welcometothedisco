@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master, playstore]
+    branches: [master, dev2]
   pull_request:
 
 permissions:
