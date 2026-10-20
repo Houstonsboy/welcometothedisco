@@ -14,6 +14,7 @@ import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:welcometothedisco/utils/user_message.dart';
 
 const _kPurple       = AppTheme.gradientStart;
 const _kPink         = AppTheme.gradientEnd;
@@ -65,7 +66,7 @@ class CollaboratorLockeroom extends StatelessWidget {
         } catch (e) {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text('Failed to create versus: $e'),
+              content: Text(userMessage(e, fallback: "Couldn't create the versus. Please try again.")),
               backgroundColor: Colors.red.withValues(alpha: 0.85),
             ));
           }
@@ -510,7 +511,7 @@ class _CollaboratorSearchScreenState extends State<CollaboratorSearchScreen>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Failed to create versus: $e'),
+          content: Text(userMessage(e, fallback: "Couldn't create the versus. Please try again.")),
           backgroundColor: Colors.red.withValues(alpha: 0.85),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -2830,7 +2831,7 @@ class _PostRemixScreenState extends State<PostRemixScreen>
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Failed to save remix: $e'),
+        content: Text(userMessage(e, fallback: "Couldn't save your remix. Please try again.")),
         backgroundColor: Colors.red.withValues(alpha: 0.85),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

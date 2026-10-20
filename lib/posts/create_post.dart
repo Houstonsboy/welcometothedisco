@@ -13,6 +13,7 @@ import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/expanding_search_bar.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:welcometothedisco/utils/user_message.dart';
 
 const _kGreen      = AppTheme.createGreen;
 const _kTextPrimary = Colors.white;
@@ -233,7 +234,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to publish: $e')),
+        SnackBar(content: Text(userMessage(e, fallback: "Couldn't publish your post. Please try again."))),
       );
     } finally {
       if (mounted) setState(() => _isPublishing = false);

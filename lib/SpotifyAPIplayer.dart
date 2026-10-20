@@ -9,6 +9,7 @@ import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/services/token_storage_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:welcometothedisco/utils/user_message.dart';
 
 class SpotifyAPIplayer extends StatefulWidget {
   const SpotifyAPIplayer({super.key, this.embedded = false});
@@ -898,7 +899,7 @@ class _SpotifyAPIplayerState extends State<SpotifyAPIplayer> {
         try {
           await onTap();
         } catch (e) {
-          if (mounted) setState(() => _statusMessage = 'Error: $e');
+          if (mounted) setState(() => _statusMessage = userMessage(e, fallback: "Something went wrong. Please try again."));
         }
       },
       child: AnimatedContainer(

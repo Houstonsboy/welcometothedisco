@@ -156,7 +156,7 @@ class SpotifyAuth {
     } catch (e) {
       debugPrint('[SpotifyAuth] Login error waiting for callback: $e');
       await _cancelLogin();
-      return SpotifyAuthResult.error(message: e.toString());
+      return SpotifyAuthResult.error(message: 'Spotify login failed. Please try again.');
     } finally {
       await _cancelLogin();
     }

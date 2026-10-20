@@ -8,6 +8,7 @@ import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:welcometothedisco/utils/user_message.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -213,7 +214,7 @@ class _InviteBannerSheetState extends State<_InviteBannerSheet>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Could not look up user: $e',
+              content: Text(userMessage(e, fallback: "Couldn't look up that user. Please try again."),
                   style: const TextStyle(fontSize: 13)),
               backgroundColor: Colors.black.withValues(alpha: 0.78),
               behavior: SnackBarBehavior.floating,

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:welcometothedisco/models/users_model.dart';
 import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
+import 'package:welcometothedisco/utils/user_message.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -401,7 +402,7 @@ class _UserResultRowState extends State<_UserResultRow> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Could not follow: ${e.toString()}',
+            userMessage(e, fallback: "Couldn't follow. Please try again."),
             style: const TextStyle(fontSize: 13),
           ),
           backgroundColor: AppTheme.gradientEnd.withValues(alpha: 0.85),

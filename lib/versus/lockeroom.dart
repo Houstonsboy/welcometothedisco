@@ -10,6 +10,7 @@ import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/versus/playground.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:welcometothedisco/utils/user_message.dart';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 const _kBlue = AppTheme.gradientStart;
@@ -270,7 +271,7 @@ class _LockeroomState extends State<Lockeroom> with TickerProviderStateMixin {
         ),
       );
     } catch (e) {
-      if (mounted) _showSnack('Error: $e', _kPink, Icons.error_rounded);
+      if (mounted) _showSnack(userMessage(e, fallback: "Couldn't create the versus. Please try again."), _kPink, Icons.error_rounded);
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }

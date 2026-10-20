@@ -19,6 +19,7 @@ import 'package:welcometothedisco/versus/collaboratorlockeroom.dart';
 import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:welcometothedisco/utils/user_message.dart';
 
 const _kGreen      = AppTheme.createGreen;
 const _kPink       = AppTheme.gradientEnd;
@@ -132,7 +133,7 @@ class _PostDetailScreenState extends State<PostDetailScreen>
         }
       }
     } catch (e) {
-      if (mounted) _snack('Playback error: $e');
+      if (mounted) _snack(userMessage(e, fallback: "Couldn't play that. Check Spotify is open on a device."));
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -172,7 +173,7 @@ class _PostDetailScreenState extends State<PostDetailScreen>
       }
       _snack('All ${tracks.length} tracks queued in Spotify.');
     } catch (e) {
-      if (mounted) _snack('Queue error: $e');
+      if (mounted) _snack(userMessage(e, fallback: "Couldn't add that to your Spotify queue. Please try again."));
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }

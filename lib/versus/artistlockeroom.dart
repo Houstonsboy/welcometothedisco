@@ -8,6 +8,7 @@ import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:welcometothedisco/utils/user_message.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -57,7 +58,7 @@ class ArtistLockeroom extends StatelessWidget {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Failed to create versus: $e'),
+                content: Text(userMessage(e, fallback: "Couldn't create the versus. Please try again.")),
                 backgroundColor: Colors.red.withValues(alpha: 0.85),
               ),
             );

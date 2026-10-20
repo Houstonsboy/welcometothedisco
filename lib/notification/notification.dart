@@ -10,6 +10,7 @@ import 'package:welcometothedisco/services/spotify_service.dart';
 import 'package:welcometothedisco/versus/collaboratorbackroom.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:welcometothedisco/utils/user_message.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -201,29 +202,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
   List<InboxNotificationItem> _notifications = [];
   Set<String> _followedUids = {};
   bool _loading = true;
+  bool _loadFailed = false;
   bool _markedReadAfterRender = false;
 
   @override
   void initState() {
     super.initState();
-
-    _notifSub = FirebaseService.getNotificationsStream().listen((snap) {
-      if (!mounted) return;
-      setState(() {
-        _notifications =
-            snap.docs.map((d) => InboxNotificationItem.fromDoc(d)).toList();
-        _loading = false;
-      });
-
-      // Once notifications are visible in UI, mark unread items as read.
-      if (!_markedReadAfterRender) {
-        _markedReadAfterRender = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          FirebaseService.markAllNotificationsRead();
-        });
-      }
-    });
+    _subscribeNotifications();
 
     _userSub = FirebaseService.getCurrentUserStream().listen((user) {
       if (!mounted) return;
@@ -234,6 +219,45 @@ class _NotificationsPageState extends State<NotificationsPage> {
       }
     });
 
+  }
+
+  void _subscribeNotifications() {
+    _notifSub?.cancel();
+    _notifSub = FirebaseService.getNotificationsStream().listen((snap) {
+      if (!mounted) return;
+      setState(() {
+        _notifications =
+            snap.docs.map((d) => InboxNotificationItem.fromDoc(d)).toList();
+        _loading = false;
+        _loadFailed = false;
+      });
+
+      // Once notifications are visible in UI, mark unread items as read.
+      if (!_markedReadAfterRender) {
+        _markedReadAfterRender = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          FirebaseService.markAllNotificationsRead();
+        });
+      }
+    }, onError: (Object e) {
+      // Without this the spinner never stops on a stream error (permission
+      // denied, missing index). Offline isn't an error: Firestore serves cache.
+      debugPrint('[NotificationsPage] notifications stream failed: $e');
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadFailed = true;
+      });
+    });
+  }
+
+  void _retry() {
+    setState(() {
+      _loading = true;
+      _loadFailed = false;
+    });
+    _subscribeNotifications();
   }
 
   @override
@@ -322,6 +346,34 @@ class _NotificationsPageState extends State<NotificationsPage> {
         child: CircularProgressIndicator(
           color: Colors.white,
           strokeWidth: 2,
+        ),
+      );
+    }
+
+    if (_loadFailed && _notifications.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              "Couldn't load your notifications.",
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.85),
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Check your connection and try again.',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.45),
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextButton(onPressed: _retry, child: const Text('Try again')),
+          ],
         ),
       );
     }
@@ -455,7 +507,7 @@ class _FollowNotificationRowState extends State<_FollowNotificationRow> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not follow back: $e',
+          content: Text(userMessage(e, fallback: "Couldn't follow back. Please try again."),
               style: const TextStyle(fontSize: 13)),
           backgroundColor: _kPink.withValues(alpha: 0.85),
           behavior: SnackBarBehavior.floating,

@@ -14,6 +14,7 @@ import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/versus/versus_history.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:welcometothedisco/utils/user_message.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -167,7 +168,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Spotify error: $e'),
+          content: Text(userMessage(e, fallback: "Couldn't connect Spotify. Please try again.")),
           backgroundColor: _kPink.withValues(alpha: 0.9),
           behavior: SnackBarBehavior.floating,
         ),
@@ -906,7 +907,7 @@ class _FavoriteAlbumsWidgetState extends State<_FavoriteAlbumsWidget> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not save: $e'),
+          content: Text(userMessage(e, fallback: "Couldn't save your profile. Please try again.")),
           backgroundColor: _kPink.withValues(alpha: 0.9),
           behavior: SnackBarBehavior.floating,
         ),
