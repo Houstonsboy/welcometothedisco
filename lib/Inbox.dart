@@ -10,6 +10,7 @@ import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/services/token_storage_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/show_more_button.dart';
+import 'package:welcometothedisco/services/moderation_service.dart';
 
 class Inbox extends StatefulWidget {
   /// null = all (album + artist by timestamp), 'album' | 'artist' = filter.
@@ -40,6 +41,7 @@ class _InboxState extends State<Inbox> with RouteAware, SingleTickerProviderStat
   @override
   void initState() {
     super.initState();
+    ModerationService.current.addListener(_onModerationChanged);
     _spinController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -60,6 +62,7 @@ class _InboxState extends State<Inbox> with RouteAware, SingleTickerProviderStat
   @override
   void dispose() {
     inboxRouteObserver.unsubscribe(this);
+    ModerationService.current.removeListener(_onModerationChanged);
     _spinController.dispose();
     super.dispose();
   }
@@ -75,6 +78,8 @@ class _InboxState extends State<Inbox> with RouteAware, SingleTickerProviderStat
     super.didUpdateWidget(oldWidget);
     if (oldWidget.typeFilter != widget.typeFilter) _refresh();
   }
+
+  void _onModerationChanged() => setState(() {});
 
   // ── Token check + data load ────────────────────────────────────────────────
   void _refresh() {
@@ -265,8 +270,10 @@ class _InboxState extends State<Inbox> with RouteAware, SingleTickerProviderStat
                   );
                 }
 
+                final moderation = ModerationService.current.value;
                 final entries = _entries
                     .where((e) => e.isEligibleForInboxDisplay)
+                    .where((e) => !moderation.hidesVersus(e.versusId, e.participantUids))
                     .toList();
                 final showMore = (_lastPage?.hasMore ?? false)
                     ? ShowMoreButton(onPressed: _loadingMore ? null : _loadMore)

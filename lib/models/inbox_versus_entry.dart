@@ -21,6 +21,16 @@ class InboxVersusEntry {
   bool get isAlbum => type == 'album';
   bool get isArtist => type == 'artist';
 
+  String get versusId => albumVersus?.id ?? artistVersus?.id ?? '';
+
+  /// Users who made this versus (author, and collaborator if any), for
+  /// hiding versus from people the viewer has blocked.
+  List<String> get participantUids => [
+        if (albumVersus != null) albumVersus!.authorId,
+        if (artistVersus != null) artistVersus!.authorID,
+        if (artistVersus?.collaboratorID != null) artistVersus!.collaboratorID!,
+      ].where((u) => u.isNotEmpty).toList();
+
   /// Versus docs with `status: incomplete` (and non-open states) stay out of the inbox UI.
   bool get isEligibleForInboxDisplay {
     if (isAlbum) {

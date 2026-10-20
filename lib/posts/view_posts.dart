@@ -12,6 +12,7 @@ import 'package:welcometothedisco/posts/post_view.dart';
 import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/services/perf_trace.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
+import 'package:welcometothedisco/services/moderation_service.dart';
 
 const _kBlue        = AppTheme.gradientStart;
 const _kPink        = AppTheme.gradientEnd;
@@ -46,12 +47,16 @@ class _ViewPostsScreenState extends State<ViewPostsScreen> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    ModerationService.current.addListener(_onModerationChanged);
     _loadInitialPage();
   }
+
+  void _onModerationChanged() => setState(() {});
 
   @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
+    ModerationService.current.removeListener(_onModerationChanged);
     _scrollController.dispose();
     _newestSub?.cancel();
     super.dispose();
@@ -178,6 +183,10 @@ class _ViewPostsScreenState extends State<ViewPostsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Posts the user reported, and posts by people they blocked, stay out of
+    // the feed. Paging and the new-posts banner still work on [_posts].
+    final moderation = ModerationService.current.value;
+    final visible = _posts.where((p) => !moderation.hidesPost(p.id, p.authorID)).toList();
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Stack(
@@ -215,7 +224,7 @@ class _ViewPostsScreenState extends State<ViewPostsScreen> {
                       ),
                     ),
                   )
-                else if (_posts.isEmpty)
+                else if (visible.isEmpty)
                   SliverFillRemaining(
                     child: Center(
                       child: Text(
@@ -232,7 +241,7 @@ class _ViewPostsScreenState extends State<ViewPostsScreen> {
                   SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
-                        if (index == _posts.length) {
+                        if (index == visible.length) {
                           return _hasMore
                               ? const Padding(
                                   padding: EdgeInsets.symmetric(vertical: 20),
@@ -245,7 +254,7 @@ class _ViewPostsScreenState extends State<ViewPostsScreen> {
                                 )
                               : const SizedBox.shrink();
                         }
-                        final post = _posts[index];
+                        final post = visible[index];
                         return Column(
                           key: ValueKey(post.id),
                           children: [
@@ -260,7 +269,7 @@ class _ViewPostsScreenState extends State<ViewPostsScreen> {
                           ],
                         );
                       },
-                      childCount: _posts.length + (_hasMore ? 1 : 0),
+                      childCount: visible.length + (_hasMore ? 1 : 0),
                     ),
                   ),
                 const SliverToBoxAdapter(child: SizedBox(height: 100)),

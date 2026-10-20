@@ -8,6 +8,7 @@ import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
 import 'package:welcometothedisco/widgets/show_more_button.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:welcometothedisco/services/moderation_service.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -46,6 +47,20 @@ class _ProfilePostsSectionState extends State<ProfilePostsSection> {
   /// Shown while a bigger page loads, so the list doesn't flash empty.
   List<PostModel> _previous = const [];
 
+  @override
+  void initState() {
+    super.initState();
+    ModerationService.current.addListener(_onModerationChanged);
+  }
+
+  @override
+  void dispose() {
+    ModerationService.current.removeListener(_onModerationChanged);
+    super.dispose();
+  }
+
+  void _onModerationChanged() => setState(() {});
+
   bool get _byArtist => widget._byArtist;
   String get artistId => widget.artistId;
   String get authorUid => widget.authorUid;
@@ -82,6 +97,7 @@ class _ProfilePostsSectionState extends State<ProfilePostsSection> {
                 ? FirebaseService.getPostsByArtistStream(id, limit: _limit)
                 : FirebaseService.getPostsByAuthorStream(id, limit: _limit),
             builder: (context, snapshot) {
+              final moderation = ModerationService.current.value;
               final page = snapshot.data ?? _previous;
               if (snapshot.data != null) _previous = snapshot.data!;
               // A full page means there may be more.
@@ -90,6 +106,7 @@ class _ProfilePostsSectionState extends State<ProfilePostsSection> {
                   .where((p) => _byArtist
                       ? p.artistID.trim() == id
                       : p.authorID.trim() == id)
+                  .where((p) => !moderation.hidesPost(p.id, p.authorID))
                   .toList();
               final loading =
                   snapshot.connectionState == ConnectionState.waiting &&

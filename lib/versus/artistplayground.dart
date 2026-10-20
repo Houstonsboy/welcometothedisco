@@ -18,6 +18,8 @@ import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:welcometothedisco/versus/poll_save_feedback.dart';
 import 'package:welcometothedisco/widgets/tap_target.dart';
+import 'package:welcometothedisco/widgets/moderation_menu.dart';
+import 'package:welcometothedisco/services/moderation_service.dart';
   import 'package:welcometothedisco/utils/pair_utils.dart';
   import 'package:welcometothedisco/services/user_profile_cache_service.dart';
   import 'package:welcometothedisco/theme/app_theme.dart';
@@ -1841,6 +1843,12 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
                 child: const Icon(Icons.ios_share_rounded,
                     color: Colors.white, size: 16),
               ),
+            ),
+            ModerationMenu(
+              target: ReportTarget.versus,
+              targetId: _resolvedVersusId,
+              ownerUid: _versus.authorID,
+              ownerName: _versus.author?.username ?? _versus.authorUsername ?? '',
             ),
           ],
         ),

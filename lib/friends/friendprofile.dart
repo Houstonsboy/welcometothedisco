@@ -10,6 +10,8 @@ import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:welcometothedisco/friends/follow_button.dart';
 import 'package:welcometothedisco/friends/friends_list_page.dart';
 import 'package:welcometothedisco/widgets/tap_target.dart';
+import 'package:welcometothedisco/widgets/moderation_menu.dart';
+import 'package:welcometothedisco/services/moderation_service.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -97,6 +99,14 @@ class _FriendProfilePageState extends State<FriendProfilePage> {
               color: AppTheme.titleAccent,
             ),
           ),
+          actions: [
+            ModerationMenu(
+              target: ReportTarget.user,
+              targetId: widget.uid,
+              ownerUid: widget.uid,
+              ownerName: _user?.username ?? widget.initialUsername ?? '',
+            ),
+          ],
         ),
         body: SafeArea(
           child: _loading

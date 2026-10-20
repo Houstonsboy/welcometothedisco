@@ -23,6 +23,8 @@ import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:welcometothedisco/versus/poll_save_feedback.dart';
 import 'package:welcometothedisco/widgets/tap_target.dart';
+import 'package:welcometothedisco/widgets/moderation_menu.dart';
+import 'package:welcometothedisco/services/moderation_service.dart';
 
 const _kDefaultColor1 = AppTheme.gradientStart;
 const _kDefaultColor2 = AppTheme.gradientEnd;
@@ -1469,6 +1471,12 @@ class _VersusPlaygroundState extends State<VersusPlayground>
               size: 16,
             ),
           ),
+        ),
+        ModerationMenu(
+          target: ReportTarget.versus,
+          targetId: _resolvedVersusId,
+          ownerUid: widget.versus.authorId,
+          ownerName: widget.versus.author?.username ?? '',
         ),
       ]),
     );

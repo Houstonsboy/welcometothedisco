@@ -36,6 +36,7 @@ import 'package:welcometothedisco/versus/artistplayground.dart';
 import 'package:welcometothedisco/versus/collaboratorbackroom.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
 import 'package:welcometothedisco/widgets/tap_target.dart';
+import 'package:welcometothedisco/services/moderation_service.dart';
 
 /// Lets notification tap handling push screens without a BuildContext of its
 /// own — set as the MaterialApp's navigatorKey below.
@@ -244,6 +245,7 @@ class _AuthGateState extends State<AuthGate> {
     // Stream handles the current user (it emits immediately on listen) and
     // future sign-in / sign-out events.
     _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
+      ModerationService.start(user?.uid);
       if (mounted) {
         setState(() {
           _user = user;

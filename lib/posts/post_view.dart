@@ -19,6 +19,8 @@ import 'package:welcometothedisco/widgets/once_builders.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:welcometothedisco/utils/user_message.dart';
 import 'package:welcometothedisco/friends/open_profile.dart';
+import 'package:welcometothedisco/widgets/moderation_menu.dart';
+import 'package:welcometothedisco/services/moderation_service.dart';
 
 const _kGreen      = AppTheme.createGreen;
 const _kPink       = AppTheme.gradientEnd;
@@ -555,6 +557,12 @@ class _AuthorRow extends StatelessWidget {
               authorUsername: post.authorName,
               authorAvatarPath: post.authorAvatar,
             ),
+          ModerationMenu(
+            target: ReportTarget.post,
+            targetId: post.id,
+            ownerUid: post.authorID.trim(),
+            ownerName: post.authorName,
+          ),
         ],
       ),
     );

@@ -13,6 +13,7 @@ import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:welcometothedisco/utils/user_message.dart';
 import 'package:welcometothedisco/friends/open_profile.dart';
 import 'package:welcometothedisco/friends/confirm_unfollow.dart';
+import 'package:welcometothedisco/services/moderation_service.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -178,6 +179,9 @@ class InboxNotificationItem {
   bool get isMention => mention != null;
 
   String get id => follow?.id ?? invite?.id ?? mention!.id;
+
+  /// Who caused this notification.
+  String get senderUid => follow?.followerID ?? invite?.authorID ?? mention!.authorID;
   bool get read => follow?.read ?? invite?.read ?? mention!.read;
 
   factory InboxNotificationItem.fromDoc(
@@ -206,7 +210,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _notifSub;
   StreamSubscription<UserModel?>? _userSub;
 
-  List<InboxNotificationItem> _notifications = [];
+  List<InboxNotificationItem> _allNotifications = [];
+
+  /// Notifications minus any from people the user has blocked (sent before
+  /// the block; rules stop new ones).
+  List<InboxNotificationItem> get _notifications {
+    final blocked = ModerationService.current.value.blocked;
+    return _allNotifications.where((n) => !blocked.contains(n.senderUid)).toList();
+  }
   Set<String> _followedUids = {};
   bool _loading = true;
   bool _loadFailed = false;
@@ -215,6 +226,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   @override
   void initState() {
     super.initState();
+    ModerationService.current.addListener(_onModerationChanged);
     _subscribeNotifications();
 
     _userSub = FirebaseService.getCurrentUserStream().listen((user) {
@@ -228,12 +240,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   }
 
+  void _onModerationChanged() => setState(() {});
+
   void _subscribeNotifications() {
     _notifSub?.cancel();
     _notifSub = FirebaseService.getNotificationsStream().listen((snap) {
       if (!mounted) return;
       setState(() {
-        _notifications =
+        _allNotifications =
             snap.docs.map((d) => InboxNotificationItem.fromDoc(d)).toList();
         _loading = false;
         _loadFailed = false;
@@ -269,6 +283,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   @override
   void dispose() {
+    ModerationService.current.removeListener(_onModerationChanged);
     _notifSub?.cancel();
     _userSub?.cancel();
     super.dispose();
