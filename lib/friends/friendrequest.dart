@@ -6,6 +6,7 @@ import 'package:welcometothedisco/models/users_model.dart';
 import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/utils/user_message.dart';
+import 'package:welcometothedisco/friends/open_profile.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -423,9 +424,12 @@ class _UserResultRowState extends State<_UserResultRow> {
       onTapDown: (_) => setState(() => _pressed = true),
       onTapUp: (_) => setState(() => _pressed = false),
       onTapCancel: () => setState(() => _pressed = false),
-      onTap: () {
-        // TODO: navigate to user profile
-      },
+      onTap: () => openUserProfile(
+        context,
+        widget.user.id,
+        username: widget.user.username,
+        avatarPath: widget.user.avatarPath,
+      ),
       child: AnimatedOpacity(
         duration: const Duration(milliseconds: 120),
         opacity: _pressed ? 0.72 : 1.0,

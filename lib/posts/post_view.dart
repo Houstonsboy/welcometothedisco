@@ -6,13 +6,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:welcometothedisco/Ranking/entity_profile.dart';
-import 'package:welcometothedisco/friends/friendprofile.dart';
 import 'package:welcometothedisco/models/post_model.dart';
 import 'package:welcometothedisco/models/users_model.dart';
 import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
-import 'package:welcometothedisco/userprofile.dart';
 import 'package:welcometothedisco/models/artist_versus_model.dart';
 import 'package:welcometothedisco/versus/artistplayground.dart';
 import 'package:welcometothedisco/versus/collaboratorlockeroom.dart';
@@ -20,6 +18,7 @@ import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:welcometothedisco/utils/user_message.dart';
+import 'package:welcometothedisco/friends/open_profile.dart';
 
 const _kGreen      = AppTheme.createGreen;
 const _kPink       = AppTheme.gradientEnd;
@@ -495,28 +494,12 @@ class _AuthorRow extends StatelessWidget {
     );
   }
 
-  void _openAuthorProfile(BuildContext context) {
-    final uid = post.authorID.trim();
-    if (uid.isEmpty) return;
-
-    final currentUid = FirebaseAuth.instance.currentUser?.uid;
-    if (currentUid != null && uid == currentUid) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const UserProfilePage()),
+  void _openAuthorProfile(BuildContext context) => openUserProfile(
+        context,
+        post.authorID,
+        username: post.authorName,
+        avatarPath: post.authorAvatar,
       );
-      return;
-    }
-
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => FriendProfilePage(
-          uid: uid,
-          initialUsername: post.authorName,
-          initialAvatarPath: post.authorAvatar,
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -681,24 +664,12 @@ class _TaggedFriendsRowState extends State<_TaggedFriendsRow> {
     widget.uids.map(FirebaseService.getUserById),
   ).then((users) => users.whereType<UserModel>().toList());
 
-  void _openProfile(BuildContext context, UserModel user) {
-    final currentUid = FirebaseAuth.instance.currentUser?.uid;
-    if (currentUid != null && user.id == currentUid) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const UserProfilePage()),
+  void _openProfile(BuildContext context, UserModel user) => openUserProfile(
+        context,
+        user.id,
+        username: user.username,
+        avatarPath: user.avatarPath,
       );
-      return;
-    }
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => FriendProfilePage(
-          uid: user.id,
-          initialUsername: user.username,
-          initialAvatarPath: user.avatarPath,
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {

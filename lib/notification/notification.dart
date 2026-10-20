@@ -11,6 +11,7 @@ import 'package:welcometothedisco/versus/collaboratorbackroom.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:welcometothedisco/utils/user_message.dart';
+import 'package:welcometothedisco/friends/open_profile.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -27,6 +28,9 @@ class FollowNotification {
   final DateTime? timestamp;
   final bool read;
 
+  /// The recipient already followed the follower, so this follow made it mutual.
+  final bool followBack;
+
   const FollowNotification({
     required this.id,
     required this.followerID,
@@ -35,6 +39,7 @@ class FollowNotification {
     required this.followerBio,
     this.timestamp,
     required this.read,
+    this.followBack = false,
   });
 
   factory FollowNotification.fromDoc(
@@ -48,6 +53,7 @@ class FollowNotification {
       followerBio: d['follower_bio'] as String? ?? '',
       timestamp: (d['timestamp'] as Timestamp?)?.toDate(),
       read: d['read'] as bool? ?? false,
+      followBack: d['follow_back'] as bool? ?? false,
     );
   }
 }
@@ -526,7 +532,17 @@ class _FollowNotificationRowState extends State<_FollowNotificationRow> {
     final n = widget.notification;
     final isUnread = !n.read;
 
-    return AnimatedContainer(
+    // Tapping the row opens the follower's profile; the Follow back button
+    // inside handles its own taps.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => openUserProfile(
+        context,
+        n.followerID,
+        username: n.followerUsername,
+        avatarPath: n.followerAvatar,
+      ),
+      child: AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       margin: const EdgeInsets.symmetric(vertical: 4),
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
@@ -591,7 +607,8 @@ class _FollowNotificationRowState extends State<_FollowNotificationRow> {
                       ],
                       const SizedBox(height: 2),
                       Text(
-                  'started following you · ${_formatTime(n.timestamp)}',
+                  '${n.followBack ? 'followed you back' : 'started following you'}'
+                  ' · ${_formatTime(n.timestamp)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -659,6 +676,7 @@ class _FollowNotificationRowState extends State<_FollowNotificationRow> {
           ),
       ],
       ),
+    ),
     );
   }
 }
@@ -838,7 +856,14 @@ class _InviteNotificationRow extends StatelessWidget {
       child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-              _NotifAvatar(assetPath: assetPath, isUnread: isUnread),
+              GestureDetector(
+                onTap: () => openUserProfile(
+                  context,
+                  n.authorID,
+                  username: n.authorName,
+                  avatarPath: n.authorAvatar,
+                ),
+                child: _NotifAvatar(assetPath: assetPath, isUnread: isUnread)),
               const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -976,7 +1001,14 @@ class _MentionNotificationRowState extends State<_MentionNotificationRow> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _NotifAvatar(assetPath: widget.assetPath, isUnread: isUnread),
+              GestureDetector(
+                onTap: () => openUserProfile(
+                  context,
+                  n.authorID,
+                  username: n.authorName,
+                  avatarPath: n.authorAvatar,
+                ),
+                child: _NotifAvatar(assetPath: widget.assetPath, isUnread: isUnread)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
