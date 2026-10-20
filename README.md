@@ -15,6 +15,19 @@ For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
 
+## Release builds
+
+Build store releases with the script, not plain `flutter build`:
+
+```bash
+scripts/build_release.sh android   # needs android/key.properties (upload keystore)
+scripts/build_release.sh ios       # on a Mac
+```
+
+It obfuscates the Dart code and writes the symbol files needed to read crash stack traces to
+`release-symbols/<version>/`. That folder is gitignored, so **archive it for every release you ship**.
+Without it, that build's stack traces can't be decoded (`flutter symbolize -i <trace> -d <symbols>`).
+
 ---
 
 ## Backfill: `pairs` collection (Bradley–Terry ranking prep)
