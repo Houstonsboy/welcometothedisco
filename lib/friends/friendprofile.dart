@@ -7,11 +7,12 @@ import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/versus/versus_history.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:welcometothedisco/friends/follow_button.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
 
-/// Read-only view of another user's profile.
+/// Another user's profile, with a Follow / Following button.
 class FriendProfilePage extends StatefulWidget {
   final String uid;
   final String? initialUsername;
@@ -220,9 +221,19 @@ class _FriendProfilePageState extends State<FriendProfilePage> {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        _statPill(
-                          value: '$friendCount',
-                          label: friendCount == 1 ? 'friend' : 'friends',
+                        Row(
+                          children: [
+                            _statPill(
+                              value: '$friendCount',
+                              label: friendCount == 1 ? 'friend' : 'friends',
+                            ),
+                            const Spacer(),
+                            FollowButton(
+                              uid: user.id,
+                              username: user.username,
+                              avatarPath: user.avatarPath,
+                            ),
+                          ],
                         ),
                       ],
                     ),
