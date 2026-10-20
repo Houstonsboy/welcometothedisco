@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, kReleaseMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -49,6 +49,11 @@ final navigatorKey = GlobalKey<NavigatorState>();
 Future<void>? spotifyColdStartExchange;
 
 void main() async {
+  // Release builds don't log. debugPrint output reaches logcat / the device
+  // console, readable in bug reports, and ours includes OAuth callback URLs,
+  // user IDs and API error bodies. Debug and profile builds keep logging.
+  if (kReleaseMode) debugPrint = (String? message, {int? wrapWidth}) {};
+
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   // Keep native splash visible until SplashScreen.initState() calls remove().
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
