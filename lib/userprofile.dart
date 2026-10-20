@@ -17,6 +17,7 @@ import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:welcometothedisco/utils/user_message.dart';
 import 'package:welcometothedisco/friends/friends_list_page.dart';
 import 'package:welcometothedisco/widgets/tap_target.dart';
+import 'package:welcometothedisco/widgets/support_links.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -397,6 +398,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                       ProfilePostsSection(authorUid: user!.id),
                     ],
                     const SizedBox(height: 32),
+                    const SupportLinks(),
                     Center(
                       child: TextButton(
                         onPressed:

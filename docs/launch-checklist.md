@@ -59,8 +59,10 @@ list with context; summarized + a few additions here:
       that support account creation to also support in-app account + data deletion, plus a reachable
       web request path if the in-app path isn't available for some reason — this gates the **Data Safety
       form**, which gates the production listing.
-- [ ] No privacy policy anywhere in the repo or linked in-app — required by the Data Safety section,
-      the Google Sign-In OAuth consent screen, and Spotify's Developer Policy simultaneously.
+- [ ] Privacy policy: drafted in `docs/privacy-policy.md` (fill in the **[REVIEW]** items), then host
+      it and set `SupportConfig.privacyPolicyUrl` so the in-app link appears. The same URL is needed
+      for the Data Safety section, the Google Sign-In OAuth consent screen, and Spotify's Developer
+      Policy.
 - [ ] Google OAuth consent screen: confirm branding (app name/logo/support email/privacy link) is set
       and publishing status is "In production," not "Testing."
 - [ ] **New personal Play Console accounts must run a closed test with ≥20 testers for 14 continuous
@@ -125,9 +127,14 @@ See [spotify-api.md](./spotify-api.md) for full detail; key open items:
 
 ## 5. Legal / compliance
 
-- [ ] No privacy policy document exists in the repo or is linked from any screen.
+- [ ] Privacy policy drafted (`docs/privacy-policy.md`); host it and set the in-app URL (see §2).
+- [x] Report content / block users (App Store 1.2, Play UGC policy): Report + Block in the ⋮ menu on
+      posts, battles and profiles; reports are emailed to support. Install the **Trigger Email**
+      extension (`firebase ext:install firebase/firestore-send-email`, collection `mail`) so the emails
+      actually send; reports are stored in `reports` either way.
+- [x] Contact support link on the profile screen (`SupportConfig.supportEmail`).
 - [ ] No Terms of Service.
-- [ ] No in-app account deletion (also a Play Store blocker, §2).
+- [x] In-app account deletion (Profile → Delete account, `deleteAccount` function).
 
 ## 6. Testing
 
