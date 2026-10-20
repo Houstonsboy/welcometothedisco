@@ -6,6 +6,7 @@ import 'package:welcometothedisco/posts/post_view.dart';
 import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
+import 'package:welcometothedisco/widgets/show_more_button.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -14,8 +15,9 @@ const _kCreateCyan = Color(0xFF17B5EE);
 const _kTextPrimary = Colors.white;
 const _kTextMuted = Color(0x8CFFFFFF);
 
-/// Read-only posts list for a profile, scoped to [authorUid].
-class ProfilePostsSection extends StatelessWidget {
+/// Read-only posts list for a profile, scoped to [authorUid], loaded a page
+/// at a time.
+class ProfilePostsSection extends StatefulWidget {
   final String authorUid;
   final String artistId;
   final bool _byArtist;
@@ -31,6 +33,21 @@ class ProfilePostsSection extends StatelessWidget {
     required this.artistId,
   })  : authorUid = '',
         _byArtist = true;
+
+  @override
+  State<ProfilePostsSection> createState() => _ProfilePostsSectionState();
+}
+
+class _ProfilePostsSectionState extends State<ProfilePostsSection> {
+  static const _pageSize = 30;
+  int _limit = _pageSize;
+
+  /// Shown while a bigger page loads, so the list doesn't flash empty.
+  List<PostModel> _previous = const [];
+
+  bool get _byArtist => widget._byArtist;
+  String get artistId => widget.artistId;
+  String get authorUid => widget.authorUid;
 
   @override
   Widget build(BuildContext context) {
@@ -59,12 +76,16 @@ class ProfilePostsSection extends StatelessWidget {
             ),
           ),
           child: OnceStreamBuilder<List<PostModel>>(
-            key: ValueKey('$_byArtist/$id'),
+            key: ValueKey('$_byArtist/$id/$_limit'),
             create: () => _byArtist
-                ? FirebaseService.getPostsByArtistStream(id)
-                : FirebaseService.getPostsByAuthorStream(id),
+                ? FirebaseService.getPostsByArtistStream(id, limit: _limit)
+                : FirebaseService.getPostsByAuthorStream(id, limit: _limit),
             builder: (context, snapshot) {
-              final posts = (snapshot.data ?? const <PostModel>[])
+              final page = snapshot.data ?? _previous;
+              if (snapshot.data != null) _previous = snapshot.data!;
+              // A full page means there may be more.
+              final hasMore = page.length >= _limit;
+              final posts = page
                   .where((p) => _byArtist
                       ? p.artistID.trim() == id
                       : p.authorID.trim() == id)
@@ -92,7 +113,7 @@ class ProfilePostsSection extends StatelessWidget {
                         if (posts.isNotEmpty) ...[
                           const SizedBox(width: 8),
                           Text(
-                            '${posts.length}',
+                            '${posts.length}${hasMore ? '+' : ''}',
                             style: TextStyle(
                               color: _kCreateCyan.withValues(alpha: 0.9),
                               fontSize: 11,
@@ -173,6 +194,12 @@ class ProfilePostsSection extends StatelessWidget {
                             ],
                           );
                         }),
+                        if (hasMore)
+                          ShowMoreButton(
+                            onPressed: snapshot.data == null
+                                ? null
+                                : () => setState(() => _limit += _pageSize),
+                          ),
                       ],
                     ),
                 ],

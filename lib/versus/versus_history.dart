@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -51,54 +52,84 @@ class _VersusHistoryScreenState extends State<VersusHistoryScreen> {
   static const int _firstPage      = 5;
   static const int _nextPage       = 4;
   static const int _prefetchBuffer = 3;
+  /// Polls fetched from Firestore per request. Cards are revealed a few at a
+  /// time from what's loaded; the next page is fetched before they run out.
+  static const int _fetchPageSize  = 20;
 
   List<PollModel> _allPolls  = [];
   int  _visibleCount = _firstPage;
   bool _loading      = true;
+  DocumentSnapshot<Map<String, dynamic>>? _cursor;
+  bool _moreOnServer = true;
+  bool _fetching     = false;
 
   String get _uid =>
       widget.uid ?? FirebaseAuth.instance.currentUser?.uid ?? '';
 
   List<PollModel> get _visible =>
       _allPolls.take(_visibleCount).toList();
-  bool get _hasMore => _visibleCount < _allPolls.length;
+  bool get _hasMore => _visibleCount < _allPolls.length || _moreOnServer;
 
   @override
   void initState() {
     super.initState();
-    _loadAll();
+    _fetchNextPage();
   }
 
-  // Single Firestore read — no orderBy, so no composite index needed.
-  // Sort newest-first client-side after the fetch.
-  Future<void> _loadAll() async {
+  /// Fetches the next page of this user's polls, newest first, instead of
+  /// reading their whole history up front (needs the (voter_id, timestamp
+  /// desc) index). Polls without `timestamp` are left out of an ordered
+  /// query, so functions/scripts/backfill_sort_fields.js must have run.
+  Future<void> _fetchNextPage() async {
+    if (_fetching || !_moreOnServer) return;
     if (_uid.isEmpty) {
-      setState(() => _loading = false);
+      setState(() {
+        _moreOnServer = false;
+        _loading = false;
+      });
       return;
     }
+    _fetching = true;
     try {
-      final snap = await FirebaseFirestore.instance
+      var query = FirebaseFirestore.instance
           .collection('polls')
           .where('voter_id', isEqualTo: _uid)
-          .get();
-      final polls = snap.docs
-          .map((d) => PollModel.fromFirestore(d.data(), d.id))
-          .toList()
-        ..sort((a, b) =>
-            (b.timestamp?.millisecondsSinceEpoch ?? 0)
-                .compareTo(a.timestamp?.millisecondsSinceEpoch ?? 0));
+          .orderBy('timestamp', descending: true)
+          .limit(_fetchPageSize);
+      final cursor = _cursor;
+      if (cursor != null) query = query.startAfterDocument(cursor);
+      final snap = await query.get();
+      if (!mounted) return;
+      setState(() {
+        final waitingAtEnd = _visibleCount >= _allPolls.length;
+        _allPolls = [
+          ..._allPolls,
+          ...snap.docs.map((d) => PollModel.fromFirestore(d.data(), d.id)),
+        ];
+        if (snap.docs.isNotEmpty) _cursor = snap.docs.last;
+        _moreOnServer = snap.docs.length == _fetchPageSize;
+        // The user already scrolled to the end while this page loaded.
+        if (waitingAtEnd && !_loading) {
+          _visibleCount = (_visibleCount + _nextPage).clamp(0, _allPolls.length);
+        }
+        _loading = false;
+      });
+    } catch (_) {
       if (mounted) {
         setState(() {
-          _allPolls = polls;
-          _loading  = false;
+          _moreOnServer = false;
+          _loading = false;
         });
       }
-    } catch (_) {
-      if (mounted) setState(() => _loading = false);
+    } finally {
+      _fetching = false;
     }
   }
 
   void _showMore() {
+    if (_allPolls.length - _visibleCount <= _nextPage) {
+      unawaited(_fetchNextPage());
+    }
     setState(() {
       _visibleCount =
           (_visibleCount + _nextPage).clamp(0, _allPolls.length);

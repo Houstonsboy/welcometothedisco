@@ -24,6 +24,18 @@ class UsernameTakenException implements Exception {
   String toString() => 'The username "$username" is already taken.';
 }
 
+/// One page of the Inbox from [FirebaseService.getInboxVersusPage]; pass it
+/// back as `after` to fetch the next page.
+class InboxPage {
+  InboxPage._(this.entries, this._cursor, {required this.hasMore});
+
+  final List<InboxVersusEntry> entries;
+  final DocumentSnapshot<Map<String, dynamic>>? _cursor;
+
+  /// Whether Firestore may hold more open versus beyond this page.
+  final bool hasMore;
+}
+
 class FirebaseService {
   static final _firestore = FirebaseFirestore.instance;
   static final _auth = FirebaseAuth.instance;
@@ -320,18 +332,28 @@ class FirebaseService {
     return _enrichArtistVersusWithUsers(list);
   }
 
-  /// Inbox: all [versus] docs with `status == "open"` (album, artist, collaboration).
-  /// Collaboration rows use the artist inbox tile; [typeFilter] `artist` includes them.
-  /// Optional [typeFilter] 'album' | 'artist' | null (all).
-  static Future<List<InboxVersusEntry>> getInboxVersusList({
+  /// Inbox: one page of [versus] docs with `status == "open"` (album, artist,
+  /// collaboration), newest first. Pass the previous page as [after] to get
+  /// the next one. Collaboration rows use the artist inbox tile; [typeFilter]
+  /// `artist` includes them. Optional [typeFilter] 'album' | 'artist' | null.
+  ///
+  /// Uses the (status, timestamp desc) index. Docs without `timestamp` are left
+  /// out of an ordered query, so functions/scripts/backfill_sort_fields.js
+  /// must have run. Filtering happens after the fetch, so a page can hold
+  /// fewer than [limit] entries while [InboxPage.hasMore] is still true.
+  static Future<InboxPage> getInboxVersusPage({
     String? typeFilter,
+    InboxPage? after,
+    int limit = 20,
   }) async {
-    // No orderBy here — avoids the composite index requirement.
-    // Docs are sorted client-side after enrichment.
-    final snapshot = await _firestore
+    var query = _firestore
         .collection('versus')
         .where('status', isEqualTo: 'open')
-        .get();
+        .orderBy('timestamp', descending: true)
+        .limit(limit);
+    final cursor = after?._cursor;
+    if (cursor != null) query = query.startAfterDocument(cursor);
+    final snapshot = await query.get();
 
     final albums = <VersusModel>[];
     final artists = <ArtistVersusModel>[];
@@ -375,13 +397,16 @@ class FirebaseService {
       return tb.compareTo(ta);
     });
 
-    if (typeFilter == 'album') {
-      return entries.where((e) => e.isAlbum).toList();
-    }
-    if (typeFilter == 'artist') {
-      return entries.where((e) => e.isArtist).toList();
-    }
-    return entries;
+    final filtered = switch (typeFilter) {
+      'album' => entries.where((e) => e.isAlbum).toList(),
+      'artist' => entries.where((e) => e.isArtist).toList(),
+      _ => entries,
+    };
+    return InboxPage._(
+      filtered,
+      snapshot.docs.isEmpty ? cursor : snapshot.docs.last,
+      hasMore: snapshot.docs.length == limit,
+    );
   }
 
   // ── Lazy image backfill — write Spotify images back to old versus docs ───────
@@ -1783,13 +1808,16 @@ class FirebaseService {
   }
 
   /// Live stream of posts by one author, ordered by newest first.
-  static Stream<List<PostModel>> getPostsByAuthorStream(String authorId) {
+  static Stream<List<PostModel>> getPostsByAuthorStream(String authorId, {int limit = 30}) {
     final uid = authorId.trim();
     if (uid.isEmpty) return Stream.value(const <PostModel>[]);
 
+    // Newest [limit] posts only; needs the (authorID, Created_at desc) index.
     return _firestore
         .collection('posts')
         .where('authorID', isEqualTo: uid)
+        .orderBy('Created_at', descending: true)
+        .limit(limit)
         .snapshots()
         .map((snap) {
       final posts = snap.docs
@@ -1812,7 +1840,7 @@ class FirebaseService {
   ///
   /// Firestore filters by `artistID`; ordering is client-side by whichever
   /// timestamp is newer between `modified_at` and `Created_at`.
-  static Stream<List<PostModel>> getPostsByArtistStream(String artistId) {
+  static Stream<List<PostModel>> getPostsByArtistStream(String artistId, {int limit = 30}) {
     final id = artistId.trim();
     if (id.isEmpty) return Stream.value(const <PostModel>[]);
 
@@ -1824,9 +1852,14 @@ class FirebaseService {
       return modified.isAfter(created) ? modified : created;
     }
 
+    // Most recently active [limit] posts (modified_at is set on create and
+    // bumped on edit, so it's never before Created_at); needs the
+    // (artistID, modified_at desc) index.
     return _firestore
         .collection('posts')
         .where('artistID', isEqualTo: id)
+        .orderBy('modified_at', descending: true)
+        .limit(limit)
         .snapshots()
         .map((snap) {
       final posts = snap.docs
