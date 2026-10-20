@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:app_links/app_links.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
@@ -61,6 +62,7 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await _setUpCrashReporting();
   await _activateAppCheck();
   NotificationService.onNotificationTap = _handleNotificationTap;
   spotifyColdStartExchange = _handleSpotifyColdStartLink();
@@ -70,6 +72,26 @@ void main() async {
   // notification permission prompt waits on the user. Both run after this.
   runApp(const MyApp());
   unawaited(NotificationService.initialize());
+}
+
+/// Sends crashes from release builds to Firebase Crashlytics: uncaught Flutter
+/// framework errors and uncaught async errors, both as fatal. Debug and
+/// profile builds report nothing and keep Flutter's normal console output.
+/// Release builds are obfuscated, so upload each release's symbols
+/// (scripts/build_release.sh prints how) or Dart stack traces won't decode.
+Future<void> _setUpCrashReporting() async {
+  try {
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(kReleaseMode);
+  } catch (e) {
+    debugPrint('[main] Crashlytics setup failed: $e');
+    return;
+  }
+  if (!kReleaseMode) return;
+  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
 }
 
 /// App Check attaches a token proving requests come from this app (not a

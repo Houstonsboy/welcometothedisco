@@ -133,6 +133,10 @@ See [spotify-api.md](./spotify-api.md) for full detail; key open items:
       extension (`firebase ext:install firebase/firestore-send-email`, collection `mail`) so the emails
       actually send; reports are stored in `reports` either way.
 - [x] Contact support link on the profile screen (`SupportConfig.supportEmail`).
+- [ ] Crashlytics on iOS: on a Mac, add the Crashlytics dSYM upload build phase (re-running
+      `flutterfire configure` with Crashlytics in pubspec adds it), or native iOS crashes won't
+      symbolicate. Dart symbols are uploaded by `scripts/build_release.sh`.
+- [ ] Data Safety / App privacy: declare **crash logs** (not linked to the user, app functionality).
 - [ ] No Terms of Service.
 - [x] In-app account deletion (Profile → Delete account, `deleteAccount` function).
 

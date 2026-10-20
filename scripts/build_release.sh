@@ -24,6 +24,12 @@ symbols="release-symbols/$version/$target"
 # then fails with "failed to strip debug symbols from native libraries".
 flags=(--release --obfuscate --split-debug-info="$symbols")
 
+# Firebase app IDs (lib/firebase_options.dart), for uploading symbols to Crashlytics.
+case "$target" in
+  android) app_id="1:941925661587:android:85e9b8ad71a56c357ac666" ;;
+  ios) app_id="1:941925661587:ios:f16152763c571a7a7ac666" ;;
+esac
+
 case "$target" in
   android)
     # Without the upload keystore Gradle silently signs with the debug key,
@@ -42,6 +48,15 @@ case "$target" in
     exit 1
     ;;
 esac
+
+# Crashlytics needs this build's Dart symbols to decode its (obfuscated) stack traces.
+upload=(firebase crashlytics:symbols:upload --app="$app_id" "$symbols")
+if command -v firebase >/dev/null; then
+  "${upload[@]}"
+else
+  echo "Firebase CLI not found; upload the Dart symbols to Crashlytics with:" >&2
+  echo "  ${upload[*]}" >&2
+fi
 
 echo
 echo "Built $target $version. Symbols: $symbols. Keep them for this release."

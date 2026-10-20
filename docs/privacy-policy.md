@@ -22,6 +22,7 @@ and country]. Contact: **giftgichuhi4138+jukebox@gmail.com**
 | **Push notification token** | Your device, if you allow notifications | To send you notifications. Stored privately; only our servers read it. |
 | **Reports and blocks** | You | Reports are sent to our support inbox for review. Your block list and hidden content are private to you and used to filter what you see and who can notify you. |
 | **App integrity checks** (Firebase App Check: Play Integrity / App Attest) | Your device | To stop requests that don't come from the genuine app. |
+| **Crash reports** (release versions only): the error and where it happened in the app, device model, OS and app version, and a random installation ID | Your device, when the app crashes | To find and fix crashes. Sent to Firebase Crashlytics. Not linked to your account. |
 
 **Google Sign-In:** we receive your Google account's email and display name. The display name is only
 used to pre-fill sign-up and isn't stored unless you choose it as your username.
@@ -36,6 +37,7 @@ or post become part of that content. We don't store your Spotify profile.
 finished" flag.
 
 **We do not** show ads, use analytics or tracking SDKs, sell your data, or share it with data brokers.
+Crash reporting is used only to fix bugs.
 
 ## Who can see what
 
@@ -48,8 +50,8 @@ finished" flag.
 
 We use these companies to run the app. They process data on our behalf under their own terms:
 
-- **Google Firebase** (Authentication, Cloud Firestore, Cloud Functions, Cloud Messaging, App Check):
-  stores and serves the app's data; sends push notifications.
+- **Google Firebase** (Authentication, Cloud Firestore, Cloud Functions, Cloud Messaging, App Check,
+  Crashlytics): stores and serves the app's data; sends push notifications; collects crash reports.
 - **Google Sign-In**: if you choose it.
 - **Spotify**: music data and playback, under your own Spotify account.
 - **Email delivery** for content reports to our support inbox. [REVIEW: e.g. Gmail SMTP via the Firebase
