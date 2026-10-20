@@ -185,8 +185,16 @@ class FirebaseService {
     required String recipientUid,
     required String followerUid,
   }) async {
-    final follower = await getUserById(followerUid);
+    final users = await Future.wait([
+      getUserById(followerUid),
+      getUserById(recipientUid),
+    ]);
+    final follower = users[0];
     if (follower == null) return;
+    // The recipient already follows the follower, so this follow makes it
+    // mutual and reads as "followed you back".
+    final followBack =
+        users[1]?.friends.any((f) => f.uid == followerUid) ?? false;
 
     await _firestore
         .collection('users')
@@ -198,6 +206,7 @@ class FirebaseService {
       'follower_username': follower.username,
       'follower_avatar': follower.avatarPath,
       'follower_bio': follower.bio,
+      'follow_back': followBack,
       'timestamp': FieldValue.serverTimestamp(),
       'type': 'follow',
       'read': false,

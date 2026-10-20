@@ -62,7 +62,10 @@ service cloud.firestore {
             && notifId == request.auth.uid
             && notifData().followerID == request.auth.uid
             && notifData().keys().hasOnly(['type', 'read', 'timestamp', 'followerID',
-                 'follower_username', 'follower_avatar', 'follower_bio']);
+                 'follower_username', 'follower_avatar', 'follower_bio', 'follow_back'])
+            // Display hint only ("followed you back"): rules can't check it
+            // against the recipient's friends list of maps.
+            && notifData().get('follow_back', false) is bool;
         }
 
         function isInviteNotif() {

@@ -106,8 +106,11 @@ exports.sendFriendNotification = onCall(async (request) => {
         throw notInvolved();
       }
       recipients = [recipientUid];
-      title = `${senderName} followed you`;
-      body = "Check out their profile";
+      // The recipient already follows the sender: this follow made it mutual.
+      const recipientSnap = await db.collection("users").doc(recipientUid).get();
+      const followBack = friendUids(recipientSnap.data()).includes(senderUid);
+      title = followBack ? `${senderName} followed you back` : `${senderName} followed you`;
+      body = followBack ? "You follow each other now" : "Check out their profile";
       break;
     }
     case "invite": {

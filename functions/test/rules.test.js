@@ -190,6 +190,13 @@ describeEmulator("notifications", () => {
     await assertFails(asUser("alice").doc("users/alice/notifications/alice").set(follow({})));
   });
 
+  test("a follow-back flag is allowed, but only as a boolean", async () => {
+    await assertSucceeds(asUser("alice").doc("users/bob/notifications/alice")
+      .set(follow({ follow_back: true })));
+    await assertFails(asUser("alice").doc("users/carol/notifications/alice")
+      .set(follow({ follow_back: "you got hacked" })));
+  });
+
   test("extra fields or pre-read notifications are rejected", async () => {
     await assertFails(asUser("alice").doc("users/bob/notifications/alice")
       .set(follow({ message: "click this link" })));
