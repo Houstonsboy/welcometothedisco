@@ -6,6 +6,7 @@ import 'package:welcometothedisco/Ranking/entity_profile.dart';
 import 'package:welcometothedisco/Ranking/entity_search.dart';
 import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 // ─── Tappable search bar ──────────────────────────────────────────────────────
 
@@ -445,7 +446,7 @@ class _Thumb extends StatelessWidget {
     return ClipRRect(
       borderRadius: br,
       child: hasImg
-          ? Image.network(
+          ? NetImage(
               item.imageUrl!,
               width: 46,
               height: 46,

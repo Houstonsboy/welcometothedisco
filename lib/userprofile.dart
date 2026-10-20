@@ -13,6 +13,7 @@ import 'package:welcometothedisco/services/spotify_auth.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/versus/versus_history.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -1150,7 +1151,7 @@ class _FavoriteAlbumsWidgetState extends State<_FavoriteAlbumsWidget> {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: hasImage
-                ? Image.network(entry.imageUrl!, fit: BoxFit.cover)
+                ? NetImage(entry.imageUrl!, fit: BoxFit.cover)
                 : Container(
                     color: Colors.white.withValues(alpha: 0.12),
                     child: Icon(
@@ -1191,7 +1192,7 @@ class _FavoriteAlbumsWidgetState extends State<_FavoriteAlbumsWidget> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: hasImage
-                    ? Image.network(
+                    ? NetImage(
                         entry.imageUrl!,
                         width: tileSize,
                         height: tileSize,
@@ -1299,7 +1300,7 @@ class _FavoriteAlbumsWidgetState extends State<_FavoriteAlbumsWidget> {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: (album.imageUrl ?? '').trim().isNotEmpty
-                            ? Image.network(
+                            ? NetImage(
                                 album.imageUrl!,
                                 fit: BoxFit.cover,
                                 width: double.infinity,

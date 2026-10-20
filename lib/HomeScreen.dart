@@ -15,6 +15,7 @@ import 'package:welcometothedisco/versus/artistlockeroom.dart';
 import 'package:welcometothedisco/versus/collaboratorlockeroom.dart';
 import 'package:welcometothedisco/versus/lockeroom.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -245,7 +246,7 @@ class SpotifyHeader extends StatelessWidget {
                           ClipRRect(
                             borderRadius: BorderRadius.circular(size / 2),
                             child: user!.imageUrl != null
-                                ? Image.network(
+                                ? NetImage(
                                     user!.imageUrl!,
                                     width: size,
                                     height: size,
@@ -1347,7 +1348,7 @@ class _ResultThumb extends StatelessWidget {
     return ClipRRect(
       borderRadius: br,
       child: hasImg
-          ? Image.network(
+          ? NetImage(
               item.imageUrl!,
               width: 44,
               height: 44,

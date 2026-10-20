@@ -7,6 +7,7 @@ import 'package:welcometothedisco/models/users_model.dart';
 import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -732,7 +733,7 @@ String _initialsForFriend(FriendEntry f) {
 Widget _friendAvatar(FriendEntry f, double size) {
   final p = f.avatarPath.trim();
   if (p.startsWith('http://') || p.startsWith('https://')) {
-    return Image.network(p, width: size, height: size, fit: BoxFit.cover,
+    return NetImage(p, width: size, height: size, fit: BoxFit.cover,
         errorBuilder: (_, __, ___) => _initialsPlate(f, size));
   }
   final asset = _friendAvatarAssetPath(p);

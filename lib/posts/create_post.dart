@@ -12,6 +12,7 @@ import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/expanding_search_bar.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 const _kGreen      = AppTheme.createGreen;
 const _kTextPrimary = Colors.white;
@@ -441,7 +442,7 @@ class _CurrentUserAuthorRow extends StatelessWidget {
 
     Widget image;
     if (p.startsWith('http://') || p.startsWith('https://')) {
-      image = Image.network(
+      image = NetImage(
         p,
         width: size,
         height: size,
@@ -594,7 +595,7 @@ class _SelectedArtistRow extends StatelessWidget {
           decoration: const BoxDecoration(shape: BoxShape.circle),
           child: ClipOval(
             child: artist.imageUrl != null && artist.imageUrl!.isNotEmpty
-                ? Image.network(artist.imageUrl!, fit: BoxFit.cover,
+                ? NetImage(artist.imageUrl!, fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
                       color: Colors.white.withValues(alpha: 0.08),
                       child: Icon(Icons.music_note_rounded,
@@ -735,7 +736,7 @@ class _ArtistResultCard extends StatelessWidget {
                       child: ClipOval(
                         child: artist.imageUrl != null &&
                                 artist.imageUrl!.isNotEmpty
-                            ? Image.network(artist.imageUrl!, fit: BoxFit.cover,
+                            ? NetImage(artist.imageUrl!, fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) =>
                                     _placeholder(side))
                             : _placeholder(side),
@@ -936,7 +937,7 @@ class _TrackSection extends StatelessWidget {
                     if (t.albumArtUrl != null && t.albumArtUrl!.isNotEmpty) ...[
                       ClipRRect(
                         borderRadius: BorderRadius.circular(4),
-                        child: Image.network(t.albumArtUrl!,
+                        child: NetImage(t.albumArtUrl!,
                             width: 18, height: 18, fit: BoxFit.cover),
                       ),
                       const SizedBox(width: 6),
@@ -1102,7 +1103,7 @@ class _TrackSection extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                       child: track.albumArtUrl != null &&
                               track.albumArtUrl!.isNotEmpty
-                          ? Image.network(track.albumArtUrl!,
+                          ? NetImage(track.albumArtUrl!,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) =>
                                   _trackArtFallback())

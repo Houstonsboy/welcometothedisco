@@ -7,6 +7,7 @@ import 'package:welcometothedisco/models/ranking_model.dart';
 import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -506,7 +507,7 @@ class _SearchResultRow extends StatelessWidget {
                     child: ClipRRect(
                       borderRadius: borderRadius,
                       child: imageUrl.isNotEmpty
-                          ? Image.network(
+                          ? NetImage(
                               imageUrl,
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) =>

@@ -7,6 +7,7 @@ import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
 import 'package:welcometothedisco/widgets/show_more_button.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -255,7 +256,7 @@ class _ProfilePostTile extends StatelessWidget {
 
     if (p.startsWith('http://') || p.startsWith('https://')) {
       return ClipOval(
-        child: Image.network(
+        child: NetImage(
           p,
           width: size,
           height: size,
@@ -355,7 +356,7 @@ class _ProfilePostTile extends StatelessWidget {
                           ),
                         ),
                         child: ClipOval(
-                          child: Image.network(
+                          child: NetImage(
                             post.artistImageUrl,
                             width: 52,
                             height: 52,
@@ -558,7 +559,7 @@ class _ProfilePostTrackCircle extends StatelessWidget {
         ],
       ),
       child: ClipOval(
-        child: Image.network(
+        child: NetImage(
           url,
           fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => Container(

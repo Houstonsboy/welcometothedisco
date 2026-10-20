@@ -371,6 +371,7 @@ class _FeedItemState extends State<_FeedItem> {
         final image  = await boundary.toImage(pixelRatio: 3.0);
         final bytes  = await image.toByteData(format: ui.ImageByteFormat.png);
         result = bytes?.buffer.asUint8List();
+        image.dispose();
       }
     } finally {
       if (mounted) setState(() => _shareCardOffstage = true);

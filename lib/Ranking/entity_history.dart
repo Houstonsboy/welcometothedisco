@@ -9,6 +9,7 @@ import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/versus/artistplayground.dart';
 import 'package:welcometothedisco/versus/playground.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -418,7 +419,7 @@ class _VersusHistoryCard extends StatelessWidget {
           child: ClipRRect(
             borderRadius: borderRadius,
             child: imageUrl.trim().isNotEmpty
-                ? Image.network(imageUrl, fit: BoxFit.cover)
+                ? NetImage(imageUrl, fit: BoxFit.cover)
                 : Container(
                     color: Colors.white.withValues(alpha: 0.12),
                     child: Icon(

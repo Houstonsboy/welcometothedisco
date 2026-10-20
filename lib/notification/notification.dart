@@ -9,6 +9,7 @@ import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/services/spotify_service.dart';
 import 'package:welcometothedisco/versus/collaboratorbackroom.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -665,7 +666,7 @@ class _InviteArtistMatchupStripState extends State<_InviteArtistMatchupStrip> {
       ),
       child: ClipOval(
         child: imageUrl != null && imageUrl.isNotEmpty
-            ? Image.network(
+            ? NetImage(
                 imageUrl,
                 fit: BoxFit.cover,
                 width: _avatarSize,

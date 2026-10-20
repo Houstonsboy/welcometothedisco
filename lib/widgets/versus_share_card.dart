@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 class VersusShareCard extends StatelessWidget {
   final String artist1Name;
@@ -398,7 +399,7 @@ class _ArtistSide extends StatelessWidget {
               child: ClipRRect(
                 borderRadius: br,
                 child: imageUrl != null && imageUrl!.isNotEmpty
-                    ? Image.network(
+                    ? NetImage(
                         imageUrl!,
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) =>

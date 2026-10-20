@@ -18,6 +18,7 @@ import 'package:welcometothedisco/versus/artistplayground.dart';
 import 'package:welcometothedisco/versus/collaboratorlockeroom.dart';
 import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 const _kGreen      = AppTheme.createGreen;
 const _kPink       = AppTheme.gradientEnd;
@@ -472,7 +473,7 @@ class _AuthorRow extends StatelessWidget {
 
     if (p.startsWith('http://') || p.startsWith('https://')) {
       return ClipOval(
-        child: Image.network(p,
+        child: NetImage(p,
             width: size,
             height: size,
             fit: BoxFit.cover,
@@ -806,7 +807,7 @@ class _ArtistBlock extends StatelessWidget {
                   ),
                   child: ClipOval(
                     child: post.artistImageUrl.startsWith('http')
-                        ? Image.network(
+                        ? NetImage(
                             post.artistImageUrl,
                             width: 54,
                             height: 54,
@@ -933,7 +934,7 @@ class _TrackTile extends StatelessWidget {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: track.trackCover.isNotEmpty
-                            ? Image.network(
+                            ? NetImage(
                                 track.trackCover,
                                 width: 46,
                                 height: 46,
@@ -1435,7 +1436,7 @@ class _RemixAvatarCircle extends StatelessWidget {
       ),
       child: ClipOval(
         child: url.isNotEmpty
-            ? Image.network(url,
+            ? NetImage(url,
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => _fallback())
             : _fallback(),
@@ -1513,7 +1514,7 @@ class _RemixRow extends StatelessWidget {
                 ),
                 child: ClipOval(
                   child: artist2Image.isNotEmpty
-                      ? Image.network(artist2Image,
+                      ? NetImage(artist2Image,
                           fit: BoxFit.cover,
                           errorBuilder: (_, __, ___) => _artistFallback())
                       : _artistFallback(),
@@ -1543,7 +1544,7 @@ class _RemixRow extends StatelessWidget {
                         children: [
                           if (collabAvatar.isNotEmpty) ...[
                             ClipOval(
-                              child: Image.network(
+                              child: NetImage(
                                 collabAvatar,
                                 width: 14,
                                 height: 14,

@@ -7,6 +7,7 @@ import 'package:welcometothedisco/notification/notification_service.dart';
 import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -1032,7 +1033,7 @@ class _ArtistSearchScreenState extends State<ArtistSearchScreen>
       ),
       child: ClipOval(
         child: artist.imageUrl != null && artist.imageUrl!.isNotEmpty
-            ? Image.network(artist.imageUrl!, fit: BoxFit.cover)
+            ? NetImage(artist.imageUrl!, fit: BoxFit.cover)
             : Container(color: accentColor.withValues(alpha: 0.3),
                 child: const Icon(Icons.person_rounded,
                     color: Colors.white, size: 16)),
@@ -1205,7 +1206,7 @@ class _SelectedTrackTile extends StatelessWidget {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(5),
-                      child: Image.network(track.albumArtUrl!, fit: BoxFit.cover),
+                      child: NetImage(track.albumArtUrl!, fit: BoxFit.cover),
                     ),
                   ),
                 Expanded(child: Column(
@@ -1283,7 +1284,7 @@ class _TopTrackRow extends StatelessWidget {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(7),
-                  child: Image.network(track.albumArtUrl!, fit: BoxFit.cover),
+                  child: NetImage(track.albumArtUrl!, fit: BoxFit.cover),
                 ),
               ),
             Expanded(child: Column(
@@ -1461,7 +1462,7 @@ class _SelectedSlot extends StatelessWidget {
                       border: Border.all(color: accentColor, width: 1.5)),
                     child: ClipOval(
                       child: artist!.imageUrl != null && artist!.imageUrl!.isNotEmpty
-                          ? Image.network(artist!.imageUrl!, fit: BoxFit.cover)
+                          ? NetImage(artist!.imageUrl!, fit: BoxFit.cover)
                           : Container(color: accentColor.withValues(alpha: 0.3),
                               child: const Icon(Icons.person_rounded,
                                   color: Colors.white, size: 14)),
@@ -1542,7 +1543,7 @@ class _ArtistCard extends StatelessWidget {
                   ),
                   child: ClipOval(
                     child: artist.imageUrl != null && artist.imageUrl!.isNotEmpty
-                        ? Image.network(artist.imageUrl!, fit: BoxFit.cover,
+                        ? NetImage(artist.imageUrl!, fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => _placeholder(side))
                         : _placeholder(side),
                   ),

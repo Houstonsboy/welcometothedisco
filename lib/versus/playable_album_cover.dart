@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 /// Album art with tap-to-play / tap-again-to-pause on Spotify.
 class PlayableAlbumCover extends StatelessWidget {
@@ -65,7 +66,7 @@ class PlayableAlbumCover extends StatelessWidget {
             fit: StackFit.expand,
             alignment: Alignment.center,
             children: [
-              Image.network(imageUrl, fit: BoxFit.cover),
+              NetImage(imageUrl, fit: BoxFit.cover),
               if (isLoading)
                 Container(
                   color: Colors.black.withValues(alpha: 0.45),

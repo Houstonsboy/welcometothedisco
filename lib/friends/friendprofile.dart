@@ -6,6 +6,7 @@ import 'package:welcometothedisco/posts/profile_posts_section.dart';
 import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/versus/versus_history.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -375,7 +376,7 @@ class _FriendFavoriteAlbumsWidget extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: hasImage
-                ? Image.network(entry.imageUrl!, fit: BoxFit.cover)
+                ? NetImage(entry.imageUrl!, fit: BoxFit.cover)
                 : Container(
                     color: Colors.white.withValues(alpha: 0.12),
                     child: Icon(

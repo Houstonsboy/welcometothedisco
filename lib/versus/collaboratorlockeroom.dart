@@ -13,6 +13,7 @@ import 'package:welcometothedisco/versus/playable_album_cover.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 const _kPurple       = AppTheme.gradientStart;
 const _kPink         = AppTheme.gradientEnd;
@@ -247,7 +248,7 @@ class _CollaboratorSearchScreenState extends State<CollaboratorSearchScreen>
     if (p.startsWith('http://') || p.startsWith('https://')) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(size / 2),
-        child: Image.network(
+        child: NetImage(
           p,
           width: size,
           height: size,
@@ -1632,7 +1633,7 @@ class _CollaboratorSearchScreenState extends State<CollaboratorSearchScreen>
       ),
       child: ClipOval(
         child: artist.imageUrl != null && artist.imageUrl!.isNotEmpty
-            ? Image.network(artist.imageUrl!, fit: BoxFit.cover)
+            ? NetImage(artist.imageUrl!, fit: BoxFit.cover)
             : Container(color: accentColor.withValues(alpha: 0.3),
                 child: const Icon(Icons.person_rounded,
                     color: Colors.white, size: 16)),
@@ -1794,7 +1795,7 @@ class _CommentAvatar extends StatelessWidget {
     final p = avatarPath?.trim() ?? '';
     if (p.isEmpty) return _fallback();
     if (p.startsWith('http://') || p.startsWith('https://')) {
-      return Image.network(p, fit: BoxFit.cover,
+      return NetImage(p, fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => _fallback());
     }
     final assetPath = p.startsWith('assets/') ? p : 'assets/images/$p';
@@ -1854,7 +1855,7 @@ class _SelectedTrackTile extends StatelessWidget {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(5),
-                      child: Image.network(
+                      child: NetImage(
                           track.albumArtUrl!, fit: BoxFit.cover),
                     ),
                   ),
@@ -1946,7 +1947,7 @@ class _TopTrackRow extends StatelessWidget {
                       )
                     : ClipRRect(
                         borderRadius: BorderRadius.circular(7),
-                        child: Image.network(track.albumArtUrl!,
+                        child: NetImage(track.albumArtUrl!,
                             width: 46, height: 46, fit: BoxFit.cover),
                       ),
               ),
@@ -2143,7 +2144,7 @@ class _SelectedSlot extends StatelessWidget {
                     child: ClipOval(
                       child: artist!.imageUrl != null &&
                               artist!.imageUrl!.isNotEmpty
-                          ? Image.network(artist!.imageUrl!, fit: BoxFit.cover)
+                          ? NetImage(artist!.imageUrl!, fit: BoxFit.cover)
                           : Container(color: accentColor.withValues(alpha: 0.3),
                               child: const Icon(Icons.person_rounded,
                                   color: Colors.white, size: 14)),
@@ -2236,7 +2237,7 @@ class _ArtistCard extends StatelessWidget {
                   child: ClipOval(
                     child: artist.imageUrl != null &&
                             artist.imageUrl!.isNotEmpty
-                        ? Image.network(artist.imageUrl!, fit: BoxFit.cover,
+                        ? NetImage(artist.imageUrl!, fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => _placeholder(side))
                         : _placeholder(side),
                   ),
@@ -3190,7 +3191,7 @@ class _PostRemixScreenState extends State<PostRemixScreen>
           ),
           child: ClipOval(
             child: imageUrl != null
-                ? Image.network(imageUrl, fit: BoxFit.cover,
+                ? NetImage(imageUrl, fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => _artistFallback())
                 : _artistFallback(),
           ),
@@ -3488,7 +3489,7 @@ class _PostRemixScreenState extends State<PostRemixScreen>
           ),
           child: ClipOval(
             child: artist.imageUrl != null && artist.imageUrl!.isNotEmpty
-                ? Image.network(artist.imageUrl!, fit: BoxFit.cover,
+                ? NetImage(artist.imageUrl!, fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => _remixArtistFallback())
                 : _remixArtistFallback(),
           ),
@@ -3875,7 +3876,7 @@ class _LockedTrackRow extends StatelessWidget {
                 : ClipRRect(
                     borderRadius: BorderRadius.circular(7),
                     child: coverUrl.isNotEmpty
-                        ? Image.network(coverUrl,
+                        ? NetImage(coverUrl,
                             width: 46, height: 46, fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => _fallback())
                         : _fallback(),
@@ -3974,7 +3975,7 @@ class _RemixSelectedTrackTile extends StatelessWidget {
                           )
                         : ClipRRect(
                             borderRadius: BorderRadius.circular(6),
-                            child: Image.network(track.albumArtUrl!,
+                            child: NetImage(track.albumArtUrl!,
                                 width: 38, height: 38, fit: BoxFit.cover),
                           ),
                   ),
@@ -4080,7 +4081,7 @@ class _RemixUserChip extends StatelessWidget {
       img = Icon(Icons.person_rounded,
           color: Colors.white.withValues(alpha: 0.8), size: size * 0.55);
     } else if (p.startsWith('http')) {
-      img = Image.network(p, width: size, height: size, fit: BoxFit.cover,
+      img = NetImage(p, width: size, height: size, fit: BoxFit.cover,
           errorBuilder: (_, __, ___) =>
               Icon(Icons.person_rounded, size: size * 0.55));
     } else {

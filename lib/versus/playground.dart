@@ -19,6 +19,8 @@ import 'package:welcometothedisco/services/user_profile_cache_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/versus_share_card.dart';
 import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 const _kDefaultColor1 = AppTheme.gradientStart;
 const _kDefaultColor2 = AppTheme.gradientEnd;
@@ -204,6 +206,7 @@ class _VersusPlaygroundState extends State<VersusPlayground>
         final byteData =
             await image.toByteData(format: ui.ImageByteFormat.png);
         result = byteData?.buffer.asUint8List();
+        image.dispose();
       }
     } finally {
       if (mounted) setState(() => _shareCardOffstage = true);
@@ -689,14 +692,14 @@ class _VersusPlaygroundState extends State<VersusPlayground>
   Future<void> _extractPalette(String? url1, String? url2) async {
     if (url1 != null && url1.isNotEmpty) {
       try {
-        final p = await PaletteGenerator.fromImageProvider(NetworkImage(url1), size: const Size(200, 200));
+        final p = await PaletteGenerator.fromImageProvider(CachedNetworkImageProvider(url1), size: const Size(200, 200));
         final c = p.vibrantColor?.color ?? p.dominantColor?.color ?? _kDefaultColor1;
         if (mounted) setState(() => _color1 = c);
       } catch (_) {}
     }
     if (url2 != null && url2.isNotEmpty) {
       try {
-        final p = await PaletteGenerator.fromImageProvider(NetworkImage(url2), size: const Size(200, 200));
+        final p = await PaletteGenerator.fromImageProvider(CachedNetworkImageProvider(url2), size: const Size(200, 200));
         final c = p.vibrantColor?.color ?? p.dominantColor?.color ?? _kDefaultColor2;
         if (mounted) setState(() => _color2 = c);
       } catch (_) {}
@@ -892,7 +895,7 @@ class _VersusPlaygroundState extends State<VersusPlayground>
     final p = avatarPath.trim();
     if (p.isEmpty) return _avatarFallback(size);
     if (p.startsWith('http://') || p.startsWith('https://')) {
-      return Image.network(p, width: size, height: size, fit: BoxFit.cover,
+      return NetImage(p, width: size, height: size, fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => _avatarFallback(size));
     }
     final assetPath = p.startsWith('assets/') ? p : 'assets/images/$p';
@@ -1232,7 +1235,7 @@ class _VersusPlaygroundState extends State<VersusPlayground>
           children: [
             // Album cover fill
             if (coverUrl != null && coverUrl.isNotEmpty)
-              Image.network(
+              NetImage(
                 coverUrl,
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) =>
@@ -1718,7 +1721,7 @@ class _AlbumCard extends StatelessWidget {
         AspectRatio(
           aspectRatio: 1,
           child: imageUrl != null && imageUrl!.isNotEmpty
-              ? Image.network(imageUrl!, fit: BoxFit.cover)
+              ? NetImage(imageUrl!, fit: BoxFit.cover)
               : Container(
                   color: Colors.white.withValues(alpha: 0.06),
                   child: Icon(Icons.album_rounded, size: 40,

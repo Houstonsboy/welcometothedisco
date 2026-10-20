@@ -8,6 +8,7 @@ import 'package:welcometothedisco/models/users_model.dart';
 import 'package:welcometothedisco/models/versus_model.dart';
 import 'package:welcometothedisco/versus/artistplayground.dart';
 import 'package:welcometothedisco/versus/playground.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 class InboxedSongs extends StatelessWidget {
   final InboxVersusEntry entry;
@@ -254,7 +255,7 @@ class _ArtistTile extends StatelessWidget {
                   height: side,
                   child: ClipOval(
                     child: imageUrl != null && imageUrl!.isNotEmpty
-                        ? Image.network(
+                        ? NetImage(
                             imageUrl!,
                             fit: BoxFit.cover,
                             width: side,
@@ -429,7 +430,7 @@ class _VersusProfileChip extends StatelessWidget {
       );
     }
     if (path.startsWith('http://') || path.startsWith('https://')) {
-      return Image.network(
+      return NetImage(
         path,
         width: size,
         height: size,
@@ -483,7 +484,7 @@ class _AlbumTile extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: imageUrl != null && imageUrl!.isNotEmpty
-                ? Image.network(
+                ? NetImage(
                     imageUrl!,
                     fit: BoxFit.cover,
                   )

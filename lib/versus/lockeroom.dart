@@ -9,6 +9,7 @@ import 'package:welcometothedisco/notification/notification_service.dart';
 import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/versus/playground.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 const _kBlue = AppTheme.gradientStart;
@@ -774,7 +775,7 @@ class _ArtistChip extends StatelessWidget {
                       ? Icon(Icons.person_rounded,
                           color: Colors.white.withValues(alpha: 0.25), size: 26)
                       : (album!.artistImageUrl != null
-                          ? Image.network(album!.artistImageUrl!,
+                          ? NetImage(album!.artistImageUrl!,
                               fit: BoxFit.cover)
                           : Container(
                               color: accentColor.withValues(alpha: 0.25),
@@ -878,7 +879,7 @@ class _AlbumResultGridTile extends StatelessWidget {
                       borderRadius: BorderRadius.circular(10),
                       child: SizedBox.expand(
                         child: album.imageUrl != null
-                            ? Image.network(album.imageUrl!, fit: BoxFit.cover)
+                            ? NetImage(album.imageUrl!, fit: BoxFit.cover)
                             : Container(
                                 color: accentColor.withValues(alpha: 0.2),
                                 child: Icon(Icons.album_rounded,
@@ -955,7 +956,7 @@ final Color accentColor;
                 child: AspectRatio(
                   aspectRatio: 1,
                   child: album.imageUrl != null
-                      ? Image.network(album.imageUrl!, fit: BoxFit.cover)
+                      ? NetImage(album.imageUrl!, fit: BoxFit.cover)
                       : Container(
                           color: accentColor.withValues(alpha: 0.18),
                           child: Icon(Icons.album_rounded,

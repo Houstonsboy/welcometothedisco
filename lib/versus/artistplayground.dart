@@ -14,6 +14,8 @@ import 'package:welcometothedisco/models/artist_versus_model.dart';
   import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
+import 'package:cached_network_image/cached_network_image.dart';
   import 'package:welcometothedisco/utils/pair_utils.dart';
   import 'package:welcometothedisco/services/user_profile_cache_service.dart';
   import 'package:welcometothedisco/theme/app_theme.dart';
@@ -496,7 +498,7 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
     if (url1 != null && url1.isNotEmpty) {
       try {
         final palette = await PaletteGenerator.fromImageProvider(
-          NetworkImage(url1), size: const Size(200, 200),
+          CachedNetworkImageProvider(url1), size: const Size(200, 200),
         );
         final color = palette.vibrantColor?.color ??
             palette.dominantColor?.color ?? _kDefaultColor1;
@@ -506,7 +508,7 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
     if (url2 != null && url2.isNotEmpty) {
       try {
         final palette = await PaletteGenerator.fromImageProvider(
-          NetworkImage(url2), size: const Size(200, 200),
+          CachedNetworkImageProvider(url2), size: const Size(200, 200),
         );
         final color = palette.vibrantColor?.color ??
             palette.dominantColor?.color ?? _kDefaultColor2;
@@ -693,6 +695,7 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
           final byteData =
               await image.toByteData(format: ui.ImageByteFormat.png);
           result = byteData?.buffer.asUint8List();
+          image.dispose();
         }
       } finally {
         if (mounted) setState(() => _shareCardOffstage = true);
@@ -1535,7 +1538,7 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
           children: [
             // Album cover fill
             if (coverUrl != null && coverUrl.isNotEmpty)
-              Image.network(
+              NetImage(
                 coverUrl,
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) =>
@@ -2072,7 +2075,7 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
     final p = avatarPath.trim();
     if (p.isEmpty) return _avatarFallback(size);
     if (p.startsWith('http://') || p.startsWith('https://')) {
-      return Image.network(p, width: size, height: size, fit: BoxFit.cover,
+      return NetImage(p, width: size, height: size, fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => _avatarFallback(size));
     }
     final assetPath = p.startsWith('assets/') ? p : 'assets/images/$p';
@@ -2115,7 +2118,7 @@ class _ArtistCard extends StatelessWidget {
           aspectRatio: 1,
           child: ClipOval(
             child: imageUrl != null && imageUrl!.isNotEmpty
-                ? Image.network(imageUrl!, fit: BoxFit.cover)
+                ? NetImage(imageUrl!, fit: BoxFit.cover)
                 : Container(
                     color: Colors.white.withValues(alpha: 0.06),
                     child: Icon(Icons.person_rounded, size: 36,

@@ -8,6 +8,7 @@ import 'package:welcometothedisco/services/spotify_auth.dart';
 import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/services/token_storage_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 class SpotifyAPIplayer extends StatefulWidget {
   const SpotifyAPIplayer({super.key, this.embedded = false});
@@ -546,7 +547,7 @@ class _SpotifyAPIplayerState extends State<SpotifyAPIplayer> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: np.albumArtUrl != null
-                        ? Image.network(np.albumArtUrl!, width: 56, height: 56, fit: BoxFit.cover)
+                        ? NetImage(np.albumArtUrl!, width: 56, height: 56, fit: BoxFit.cover)
                         : Container(
                             width: 56,
                             height: 56,
@@ -704,7 +705,7 @@ class _SpotifyAPIplayerState extends State<SpotifyAPIplayer> {
                           ClipRRect(
                             borderRadius: BorderRadius.circular(6),
                             child: t.albumArtUrl != null
-                                ? Image.network(t.albumArtUrl!,
+                                ? NetImage(t.albumArtUrl!,
                                     width: 40, height: 40, fit: BoxFit.cover)
                                 : Container(
                                     width: 40,

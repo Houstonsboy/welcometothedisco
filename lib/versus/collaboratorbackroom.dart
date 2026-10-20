@@ -12,6 +12,7 @@ import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/versus/playable_album_cover.dart';
 import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
+import 'package:welcometothedisco/widgets/net_image.dart';
 
 const _kPurple       = AppTheme.gradientStart;
 const _kPink         = AppTheme.gradientEnd;
@@ -2660,7 +2661,7 @@ class _CollaboratorAcceptScreenState extends State<CollaboratorAcceptScreen>
       ),
       child: ClipOval(
         child: imageUrl != null && imageUrl.isNotEmpty
-            ? Image.network(imageUrl, fit: BoxFit.cover)
+            ? NetImage(imageUrl, fit: BoxFit.cover)
             : Container(color: accentColor.withValues(alpha: 0.3),
                 child: const Icon(Icons.person_rounded, color: Colors.white, size: 16)),
       ),
@@ -2856,7 +2857,7 @@ class _CollaboratorAcceptScreenState extends State<CollaboratorAcceptScreen>
     if (p.startsWith('http://') || p.startsWith('https://')) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(size / 2),
-        child: Image.network(p, width: size, height: size, fit: BoxFit.cover,
+        child: NetImage(p, width: size, height: size, fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => _avatarFallback(size)),
       );
     }
@@ -2958,7 +2959,7 @@ class _SlotChip extends StatelessWidget {
                       child: ClipOval(
                         child: artist!.imageUrl != null &&
                                 artist!.imageUrl!.isNotEmpty
-                            ? Image.network(artist!.imageUrl!, fit: BoxFit.cover)
+                            ? NetImage(artist!.imageUrl!, fit: BoxFit.cover)
                             : Container(color: accentColor.withValues(alpha: 0.3),
                                 child: const Icon(Icons.person_rounded,
                                     color: Colors.white, size: 14)),
@@ -3268,7 +3269,7 @@ class _SelectableTrackRow extends StatelessWidget {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(7),
-                  child: Image.network(track.albumArtUrl!, fit: BoxFit.cover),
+                  child: NetImage(track.albumArtUrl!, fit: BoxFit.cover),
                 ),
               ),
             Expanded(child: Column(
@@ -3372,7 +3373,7 @@ class _ArtistGridCard extends StatelessWidget {
                   ),
                   child: ClipOval(
                     child: artist.imageUrl != null && artist.imageUrl!.isNotEmpty
-                        ? Image.network(artist.imageUrl!, fit: BoxFit.cover)
+                        ? NetImage(artist.imageUrl!, fit: BoxFit.cover)
                         : Container(
                             color: Colors.white.withValues(alpha: 0.08),
                             child: Icon(Icons.person_rounded,
@@ -3436,7 +3437,7 @@ class _MiniAvatar extends StatelessWidget {
     final p = avatarPath?.trim() ?? '';
     if (p.isEmpty) return _fallback();
     if (p.startsWith('http://') || p.startsWith('https://')) {
-      return Image.network(p, fit: BoxFit.cover,
+      return NetImage(p, fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => _fallback());
     }
     final asset = p.startsWith('assets/') ? p : 'assets/images/$p';
