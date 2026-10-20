@@ -50,3 +50,5 @@ functions/.env
 lib/config/app_config.dart
 CLAUDE.md
 .claudeignore
+# npm dependencies (functions/ has its own package.json)
+node_modules/
