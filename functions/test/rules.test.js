@@ -342,3 +342,55 @@ describeEmulator("polls", () => {
     await assertSucceeds(asUser("alice").doc("polls/v1_alice").update({ entity_type: "artist" }));
   });
 });
+
+describeEmulator("reports", () => {
+  const report = (over = {}) => ({
+    reporterID: "alice", targetType: "post", targetID: "p1", targetOwnerID: "bob",
+    reason: "spam", details: "selling followers",
+    createdAt: fieldValue().serverTimestamp(), ...over,
+  });
+
+  test("a signed-in user can file a report", async () => {
+    await assertSucceeds(asUser("alice").collection("reports").add(report()));
+  });
+
+  test("reports can't be filed in someone else's name or with made-up values", async () => {
+    await assertFails(asUser("alice").collection("reports").add(report({ reporterID: "bob" })));
+    await assertFails(asUser("alice").collection("reports").add(report({ targetType: "comment" })));
+    await assertFails(asUser("alice").collection("reports").add(report({ reason: "dislike" })));
+    await assertFails(asUser("alice").collection("reports").add(report({ details: "x".repeat(1001) })));
+    await assertFails(asUser("alice").collection("reports").add(report({ extra: true })));
+  });
+
+  test("nobody can read, edit or delete reports from the app", async () => {
+    await seed("reports/r1", { reporterID: "alice", targetType: "post", targetID: "p1", reason: "spam" });
+    await assertFails(asUser("alice").doc("reports/r1").get());
+    await assertFails(asUser("alice").doc("reports/r1").update({ reason: "other" }));
+    await assertFails(asUser("alice").doc("reports/r1").delete());
+  });
+
+  test("clients can't queue email", async () => {
+    await assertFails(asUser("alice").collection("mail").add({ to: "x@example.com", message: {} }));
+  });
+});
+
+describeEmulator("blocking", () => {
+  const follow = { type: "follow", read: false, followerID: "alice",
+    follower_username: "alice", follower_avatar: "", follower_bio: "" };
+
+  test("someone you've blocked can't notify you", async () => {
+    await seed("users/bob/private/moderation", { blocked: ["alice"] });
+    await assertFails(asUser("alice").doc("users/bob/notifications/alice").set(follow));
+  });
+
+  test("other users still can", async () => {
+    await seed("users/bob/private/moderation", { blocked: ["mallory"] });
+    await assertSucceeds(asUser("alice").doc("users/bob/notifications/alice").set(follow));
+  });
+
+  test("your moderation list is private to you", async () => {
+    await seed("users/bob/private/moderation", { blocked: ["alice"] });
+    await assertFails(asUser("alice").doc("users/bob/private/moderation").get());
+    await assertSucceeds(asUser("bob").doc("users/bob/private/moderation").get());
+  });
+});

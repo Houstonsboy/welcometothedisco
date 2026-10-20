@@ -74,6 +74,18 @@ async function loadTokens(uids) {
     .filter((t) => typeof t.token === "string" && t.token);
 }
 
+// Drops recipients who have blocked the sender (users/{uid}/private/moderation).
+async function withoutBlockers(uids, senderUid) {
+  if (uids.length === 0) return uids;
+  const refs = uids.map((u) =>
+    db.collection("users").doc(u).collection("private").doc("moderation"));
+  const snaps = await db.getAll(...refs);
+  return uids.filter((u, i) => {
+    const blocked = snaps[i].exists ? snaps[i].get("blocked") : null;
+    return !(Array.isArray(blocked) && blocked.includes(senderUid));
+  });
+}
+
 exports.sendFriendNotification = onCall(async (request) => {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Must be signed in.");
@@ -160,6 +172,7 @@ exports.sendFriendNotification = onCall(async (request) => {
   }
 
   recipients = [...new Set(recipients)].filter((u) => u && u !== senderUid);
+  recipients = await withoutBlockers(recipients, senderUid);
   const targets = await loadTokens(recipients);
 
   const BATCH = 500;
@@ -899,6 +912,50 @@ async function _handlePollUpsert(pollId, data) {
 
 // Exported for the emulator tests (plain functions are not deployed).
 exports._handlePollUpsert = _handlePollUpsert;
+
+// ── onReportCreated ───────────────────────────────────────────────────────────
+// Emails each content report to support through the Trigger Email extension
+// (it sends whatever lands in the `mail` collection). SUPPORT_EMAIL comes from
+// functions/.env. If it's unset, or the extension isn't installed, the report
+// is still kept in `reports`, which can be reviewed in the Firebase console.
+const REPORT_COLLECTIONS = { post: "posts", versus: "versus", user: "users" };
+
+function reportEmail(reportId, r) {
+  const consolePath = (collection, id) =>
+    "https://console.firebase.google.com/project/jukebox-996de/firestore/data/~2F" +
+    `${collection}~2F${encodeURIComponent(id)}`;
+  const collection = REPORT_COLLECTIONS[r.targetType] || "unknown";
+  return {
+    subject: `[Report] ${r.reason} — ${r.targetType} ${r.targetID}`,
+    text: [
+      `Reason: ${r.reason}`,
+      `Reported ${r.targetType}: ${r.targetID}`,
+      r.targetOwnerID ? `Owner (uid): ${r.targetOwnerID}` : null,
+      `Reporter (uid): ${r.reporterID}`,
+      "",
+      `Details: ${r.details ? r.details : "(none)"}`,
+      "",
+      `Open it: ${consolePath(collection, r.targetID)}`,
+      `Report doc: ${consolePath("reports", reportId)}`,
+    ].filter((line) => line !== null).join("\n"),
+  };
+}
+
+exports.onReportCreated = onDocumentCreated("reports/{reportId}", async (event) => {
+  const to = process.env.SUPPORT_EMAIL;
+  if (!to) {
+    logger.warn("onReportCreated: SUPPORT_EMAIL not set; report stored only", { id: event.params.reportId });
+    return;
+  }
+  const report = event.data?.data();
+  if (!report) return;
+  await db.collection("mail").add({ to, message: reportEmail(event.params.reportId, report) });
+  logger.info("onReportCreated: emailed support", { id: event.params.reportId, reason: report.reason });
+});
+
+// Exported for tests (plain functions are not deployed).
+exports._reportEmail = reportEmail;
+exports._withoutBlockers = withoutBlockers;
 
 // ── deleteAccount ─────────────────────────────────────────────────────────────
 // In-app account + data deletion (required by Google Play). Deletes everything

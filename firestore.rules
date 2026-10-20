@@ -57,6 +57,13 @@ service cloud.firestore {
         // Mention: a post the sender authored that lists the recipient in mentionedUids.
         function notifData() { return request.resource.data; }
 
+        /// The recipient has blocked the sender (users/{uid}/private/moderation).
+        function senderBlocked() {
+          let path = /databases/$(database)/documents/users/$(userId)/private/moderation;
+          return exists(path)
+            && request.auth.uid in get(path).data.get('blocked', []);
+        }
+
         function isFollowNotif() {
           return notifData().type == 'follow'
             && notifId == request.auth.uid
@@ -97,6 +104,7 @@ service cloud.firestore {
 
         allow create: if request.auth != null
           && userId != request.auth.uid
+          && !senderBlocked()
           && notifData().get('read', false) == false
           && (isFollowNotif() || isInviteNotif() || isMentionNotif());
 
@@ -110,6 +118,7 @@ service cloud.firestore {
           // re-alerting the recipient.
           || resource.data.get('type', '') == 'follow'
             && userId != request.auth.uid
+            && !senderBlocked()
             && notifData().get('read', false) == false
             && isFollowNotif()
             && request.time > resource.data.timestamp + duration.value(1, 'h')
@@ -446,6 +455,33 @@ service cloud.firestore {
       );
 
       allow delete: if request.auth != null && isPostAuthor();
+    }
+
+    // Content reports (App Store 1.2 / Play UGC policy). Create-only: the
+    // reporter can't read, edit or delete reports, and nor can anyone else from
+    // a client; onReportCreated emails each one to support.
+    match /reports/{reportId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(
+             ['reporterID', 'targetType', 'targetID', 'targetOwnerID', 'reason', 'details', 'createdAt'])
+        && request.resource.data.reporterID == request.auth.uid
+        && request.resource.data.targetType in ['post', 'versus', 'user']
+        && request.resource.data.targetID is string
+        && request.resource.data.targetID.size() > 0
+        && request.resource.data.targetID.size() <= 128
+        && request.resource.data.get('targetOwnerID', '') is string
+        && request.resource.data.reason in
+             ['spam', 'harassment', 'hate', 'sexual', 'violence', 'impersonation', 'other']
+        && request.resource.data.get('details', '') is string
+        && request.resource.data.get('details', '').size() <= 1000
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+
+    // Outgoing email queue for the Trigger Email extension. Server-only: a
+    // client that could write here could send mail through our SMTP account.
+    match /mail/{mailId} {
+      allow read, write: if false;
     }
 
     // Ranking run audit log: written only by Cloud Functions, never by clients.
