@@ -22,6 +22,7 @@ import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:welcometothedisco/versus/poll_save_feedback.dart';
+import 'package:welcometothedisco/widgets/tap_target.dart';
 
 const _kDefaultColor1 = AppTheme.gradientStart;
 const _kDefaultColor2 = AppTheme.gradientEnd;
@@ -1424,7 +1425,8 @@ class _VersusPlaygroundState extends State<VersusPlayground>
     return Padding(
       padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top + 12, left: 20, right: 20, bottom: 8),
       child: Row(children: [
-        GestureDetector(
+        TapTarget(
+          label: 'Back',
           onTap: () => Navigator.of(context).pop(),
           child: Container(
             width: 40, height: 40,
@@ -1436,7 +1438,7 @@ class _VersusPlaygroundState extends State<VersusPlayground>
             child: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 16),
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 10),
         if (avatarPath != null && avatarPath.isNotEmpty) ...[
           Container(
             width: 34, height: 34,
@@ -1447,7 +1449,8 @@ class _VersusPlaygroundState extends State<VersusPlayground>
         ],
         const Text('ALBUMS', style: TextStyle(fontSize: 13, fontFamily: AppTheme.fontHeader, color: Color(0xFFF07012), letterSpacing: 2.5)),
         const Spacer(),
-        GestureDetector(
+        TapTarget(
+          label: 'Share result',
           onTap: _showShareBottomSheet,
           child: Container(
             width: 34,

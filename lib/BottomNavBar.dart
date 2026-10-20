@@ -32,6 +32,8 @@ class BottomNavBar extends StatelessWidget {
     _NavIconSpec.asset('assets/images/icons8-friends-50.png'),
   ];
 
+  static const List<String> _labels = ['Posts', 'Versus', 'Friends'];
+
   static const double _iconSize = 26;
 
   Widget _icon(_NavIconSpec spec, Color color) {
@@ -91,29 +93,42 @@ class BottomNavBar extends StatelessWidget {
                   final Color iconColor = isSelected
                       ? AppTheme.navSelectedIcon
                       : Colors.white.withValues(alpha: 0.55);
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => onTap(index),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOut,
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isSelected
-                            ? Colors.white.withValues(alpha: 0.10)
-                            : Colors.transparent,
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: AppTheme.gradientEnd.withValues(alpha: 0.55),
-                                  blurRadius: 14,
-                                  spreadRadius: 0,
-                                ),
-                              ]
-                            : null,
+                  return Semantics(
+                    button: true,
+                    selected: isSelected,
+                    label: '${_labels[index]} tab',
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onTap(index),
+                      // Hit area wider than the 46 px highlight circle.
+                      child: SizedBox(
+                        width: 56,
+                        height: 56,
+                        child: Center(
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOut,
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isSelected
+                                  ? Colors.white.withValues(alpha: 0.10)
+                                  : Colors.transparent,
+                              boxShadow: isSelected
+                                  ? [
+                                      BoxShadow(
+                                        color: AppTheme.gradientEnd.withValues(alpha: 0.55),
+                                        blurRadius: 14,
+                                        spreadRadius: 0,
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: _icon(_items[index], iconColor),
+                          ),
+                        ),
                       ),
-                      child: _icon(_items[index], iconColor),
                     ),
                   );
                 }),

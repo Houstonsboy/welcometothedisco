@@ -328,36 +328,42 @@ class _RankBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 54,
-      height: 54,
-      child: CustomPaint(
-        painter: _StarburstPainter(),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '#$rank',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.5,
-                  height: 1.0,
+    // Read as one phrase, not "#3" and "RANKED" separately. The 6.5 px label
+    // stays: it's decorative inside a fixed 54 px seal; the rank is the 15 px number.
+    return Semantics(
+      label: 'Ranked number $rank',
+      excludeSemantics: true,
+      child: SizedBox(
+        width: 54,
+        height: 54,
+        child: CustomPaint(
+          painter: _StarburstPainter(),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '#$rank',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.5,
+                    height: 1.0,
+                  ),
                 ),
-              ),
-              const Text(
-                'RANKED',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 6.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.6,
-                  height: 1.3,
+                const Text(
+                  'RANKED',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 6.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.6,
+                    height: 1.3,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

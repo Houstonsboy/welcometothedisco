@@ -17,6 +17,7 @@ import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:welcometothedisco/versus/poll_save_feedback.dart';
+import 'package:welcometothedisco/widgets/tap_target.dart';
   import 'package:welcometothedisco/utils/pair_utils.dart';
   import 'package:welcometothedisco/services/user_profile_cache_service.dart';
   import 'package:welcometothedisco/theme/app_theme.dart';
@@ -1727,7 +1728,8 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
         child: Row(
           children: [
             // ── Back button ──────────────────────────────────────────────
-            GestureDetector(
+            TapTarget(
+              label: 'Back',
               onTap: () => Navigator.maybePop(context),
               child: Container(
                 width: 40, height: 40,
@@ -1809,7 +1811,8 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
 
             // ── Right actions ────────────────────────────────────────────
             if (_canOpenEditBackroom) ...[
-              GestureDetector(
+              TapTarget(
+                label: 'Edit versus',
                 onTap: _openEditBackroom,
                 child: Container(
                   width: 34, height: 34,
@@ -1823,9 +1826,9 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
                       size: 14, color: Colors.white.withValues(alpha: 0.9)),
                 ),
               ),
-              const SizedBox(width: 8),
             ],
-            GestureDetector(
+            TapTarget(
+              label: 'Share result',
               onTap: _showShareBottomSheet,
               child: Container(
                 width: 34, height: 34,

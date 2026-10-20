@@ -35,6 +35,7 @@ import 'package:welcometothedisco/versus/playground.dart';
 import 'package:welcometothedisco/versus/artistplayground.dart';
 import 'package:welcometothedisco/versus/collaboratorbackroom.dart';
 import 'package:welcometothedisco/widgets/once_builders.dart';
+import 'package:welcometothedisco/widgets/tap_target.dart';
 
 /// Lets notification tap handling push screens without a BuildContext of its
 /// own — set as the MaterialApp's navigatorKey below.
@@ -405,14 +406,17 @@ class _AppShellState extends State<_AppShell> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const _NotificationBell(),
-                        const SizedBox(width: 8),
-                        GestureDetector(
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => const UserProfilePage(),
+                        Semantics(
+                          button: true,
+                          label: 'Your profile',
+                          child: GestureDetector(
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const UserProfilePage(),
+                              ),
                             ),
+                            child: _FirebaseHeader(compact: true),
                           ),
-                          child: _FirebaseHeader(compact: true),
                         ),
                       ],
                     ),
@@ -625,15 +629,16 @@ class _NotificationBell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const NotificationsPage()),
-      ),
-      child: OnceStreamBuilder<bool>(
-        create: FirebaseService.hasUnreadNotificationsStream,
-        builder: (context, snapshot) {
-          final hasUnread = snapshot.data ?? false;
-          return Stack(
+    return OnceStreamBuilder<bool>(
+      create: FirebaseService.hasUnreadNotificationsStream,
+      builder: (context, snapshot) {
+        final hasUnread = snapshot.data ?? false;
+        return TapTarget(
+          label: hasUnread ? 'Notifications, unread' : 'Notifications',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const NotificationsPage()),
+          ),
+          child: Stack(
             clipBehavior: Clip.none,
             children: [
               Icon(
@@ -657,9 +662,9 @@ class _NotificationBell extends StatelessWidget {
                   ),
                 ),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
