@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:welcometothedisco/models/users_model.dart';
 import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
+import 'package:welcometothedisco/widgets/once_builders.dart';
 
 const _kPurple = AppTheme.gradientStart;
 const _kPink   = AppTheme.gradientEnd;
@@ -411,8 +412,8 @@ class _InviteBannerSheetState extends State<_InviteBannerSheet>
     }
 
     // ── Friends stream mode ──
-    return StreamBuilder<UserModel?>(
-      stream: FirebaseService.getCurrentUserStream(),
+    return OnceStreamBuilder<UserModel?>(
+      create: FirebaseService.getCurrentUserStream,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return _loadingStrip();

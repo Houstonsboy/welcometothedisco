@@ -34,6 +34,7 @@ import 'package:welcometothedisco/posts/post_view.dart';
 import 'package:welcometothedisco/versus/playground.dart';
 import 'package:welcometothedisco/versus/artistplayground.dart';
 import 'package:welcometothedisco/versus/collaboratorbackroom.dart';
+import 'package:welcometothedisco/widgets/once_builders.dart';
 
 /// Lets notification tap handling push screens without a BuildContext of its
 /// own — set as the MaterialApp's navigatorKey below.
@@ -628,8 +629,8 @@ class _NotificationBell extends StatelessWidget {
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const NotificationsPage()),
       ),
-      child: StreamBuilder<bool>(
-        stream: FirebaseService.hasUnreadNotificationsStream(),
+      child: OnceStreamBuilder<bool>(
+        create: FirebaseService.hasUnreadNotificationsStream,
         builder: (context, snapshot) {
           final hasUnread = snapshot.data ?? false;
           return Stack(
@@ -688,8 +689,8 @@ class _FirebaseHeader extends StatelessWidget {
         ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
         : const EdgeInsets.symmetric(horizontal: 16, vertical: 12);
 
-    return FutureBuilder<UserModel?>(
-      future: FirebaseService.getCurrentUser(),
+    return OnceStreamBuilder<UserModel?>(
+      create: FirebaseService.getCurrentUserStream,
       builder: (context, snapshot) {
         final user = snapshot.data;
         final displayName = (user?.username.trim().isNotEmpty ?? false)

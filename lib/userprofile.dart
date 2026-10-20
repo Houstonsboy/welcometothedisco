@@ -12,6 +12,7 @@ import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/services/spotify_auth.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/versus/versus_history.dart';
+import 'package:welcometothedisco/widgets/once_builders.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -361,8 +362,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
           ],
         ),
         body: SafeArea(
-          child: StreamBuilder<UserModel?>(
-            stream: FirebaseService.getCurrentUserStream(),
+          child: OnceStreamBuilder<UserModel?>(
+            create: FirebaseService.getCurrentUserStream,
             builder: (context, snapshot) {
               final user = snapshot.data;
               final loading =

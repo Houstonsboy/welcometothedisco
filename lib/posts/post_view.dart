@@ -17,6 +17,7 @@ import 'package:welcometothedisco/models/artist_versus_model.dart';
 import 'package:welcometothedisco/versus/artistplayground.dart';
 import 'package:welcometothedisco/versus/collaboratorlockeroom.dart';
 import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
+import 'package:welcometothedisco/widgets/once_builders.dart';
 
 const _kGreen      = AppTheme.createGreen;
 const _kPink       = AppTheme.gradientEnd;
@@ -1283,8 +1284,9 @@ class _RemixesSectionState extends State<_RemixesSection>
   Widget build(BuildContext context) {
     if (widget.postId.isEmpty) return const SizedBox.shrink();
 
-    return StreamBuilder<List<Map<String, dynamic>>>(
-      stream: FirebaseService.getPostRemixesStream(widget.postId),
+    return OnceStreamBuilder<List<Map<String, dynamic>>>(
+      key: ValueKey(widget.postId),
+      create: () => FirebaseService.getPostRemixesStream(widget.postId),
       builder: (context, snap) {
         final remixes = snap.data ?? [];
 

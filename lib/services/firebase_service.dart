@@ -190,6 +190,7 @@ class FirebaseService {
         .doc(uid)
         .collection('notifications')
         .where('read', isEqualTo: false)
+        .limit(1)
         .snapshots()
         .map((snap) => snap.docs.isNotEmpty);
   }

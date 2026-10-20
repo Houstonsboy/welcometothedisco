@@ -11,6 +11,7 @@ import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/services/spotify_api.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/expanding_search_bar.dart';
+import 'package:welcometothedisco/widgets/once_builders.dart';
 
 const _kGreen      = AppTheme.createGreen;
 const _kTextPrimary = Colors.white;
@@ -471,8 +472,8 @@ class _CurrentUserAuthorRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<UserModel?>(
-      future: FirebaseService.getCurrentUser(),
+    return OnceFutureBuilder<UserModel?>(
+      create: FirebaseService.getCurrentUser,
       builder: (context, snapshot) {
         final user = snapshot.data;
         final label = _displayLabel(user);
@@ -1402,8 +1403,8 @@ class _TagFriendsSection extends StatelessWidget {
       children: [
         header,
         const SizedBox(height: 12),
-        StreamBuilder<UserModel?>(
-          stream: FirebaseService.getCurrentUserStream(),
+        OnceStreamBuilder<UserModel?>(
+          create: FirebaseService.getCurrentUserStream,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return Padding(

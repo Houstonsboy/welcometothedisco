@@ -5,6 +5,7 @@ import 'package:welcometothedisco/models/post_model.dart';
 import 'package:welcometothedisco/posts/post_view.dart';
 import 'package:welcometothedisco/services/firebase_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
+import 'package:welcometothedisco/widgets/once_builders.dart';
 
 const _kBlue = AppTheme.gradientStart;
 const _kPink = AppTheme.gradientEnd;
@@ -57,8 +58,9 @@ class ProfilePostsSection extends StatelessWidget {
               width: 0.8,
             ),
           ),
-          child: StreamBuilder<List<PostModel>>(
-            stream: _byArtist
+          child: OnceStreamBuilder<List<PostModel>>(
+            key: ValueKey('$_byArtist/$id'),
+            create: () => _byArtist
                 ? FirebaseService.getPostsByArtistStream(id)
                 : FirebaseService.getPostsByAuthorStream(id),
             builder: (context, snapshot) {

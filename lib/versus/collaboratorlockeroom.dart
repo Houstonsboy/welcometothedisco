@@ -12,6 +12,7 @@ import 'package:welcometothedisco/versus/collaboratorinvitebanner.dart';
 import 'package:welcometothedisco/versus/playable_album_cover.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
+import 'package:welcometothedisco/widgets/once_builders.dart';
 
 const _kPurple       = AppTheme.gradientStart;
 const _kPink         = AppTheme.gradientEnd;
@@ -2338,8 +2339,8 @@ class CollaboratorLockeroomGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<UserModel?>(
-      future: FirebaseService.getCurrentUser(),
+    return OnceFutureBuilder<UserModel?>(
+      create: FirebaseService.getCurrentUser,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Container(
@@ -2435,8 +2436,8 @@ class PostRemixLockeroom extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<UserModel?>(
-      future: FirebaseService.getCurrentUser(),
+    return OnceFutureBuilder<UserModel?>(
+      create: FirebaseService.getCurrentUser,
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
           return Container(

@@ -11,6 +11,7 @@ import 'package:welcometothedisco/services/spotify_service.dart';
 import 'package:welcometothedisco/theme/app_theme.dart';
 import 'package:welcometothedisco/versus/playable_album_cover.dart';
 import 'package:welcometothedisco/widgets/spotify_playback_feedback.dart';
+import 'package:welcometothedisco/widgets/once_builders.dart';
 
 const _kPurple       = AppTheme.gradientStart;
 const _kPink         = AppTheme.gradientEnd;
@@ -34,8 +35,9 @@ class CollaboratorAcceptGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<_GateResult>(
-      future: _load(),
+    return OnceFutureBuilder<_GateResult>(
+      key: ValueKey(versusID),
+      create: _load,
       builder: (context, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
           return _gradientScaffold(
