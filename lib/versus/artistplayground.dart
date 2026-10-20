@@ -663,13 +663,6 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
       reportPollSave(saved);
     }
 
-    // ── Function 2: Back navigation hook ─────────────────────────────────────
-    Future<void> _handleBackNavigation() async {
-      _pollDebounce?.cancel();
-      await _syncPollToFirestore();
-      if (mounted) Navigator.of(context).pop();
-    }
-
     Map<int, Map<String, dynamic>> _buildShareTrackDetails() {
       return {
         for (final e in _trackDetails.entries) e.key: e.value.toMap(),
@@ -1163,13 +1156,9 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
       final collaboratorLabel      = _playgroundCollaboratorLabel(_versus);
       final collaboratorAvatarPath = _playgroundCollaboratorAvatarPath(_versus);
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (bool didPop, dynamic result) {
-        if (didPop) return;
-        unawaited(_handleBackNavigation());
-      },
-      child: Container(
+    // No PopScope: back (and the iOS back-swipe) must never wait on the
+    // network. dispose() flushes any pending vote save in the background.
+    return Container(
         decoration: AppTheme.backgroundDecoration,
         child: Scaffold(
           backgroundColor: Colors.transparent,
@@ -1249,8 +1238,7 @@ class _ArtistVersusPlaygroundState extends State<ArtistVersusPlayground>
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildLoadingState() {
