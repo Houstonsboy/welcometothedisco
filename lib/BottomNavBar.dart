@@ -33,7 +33,7 @@ class BottomNavBar extends StatelessWidget {
     _NavIconSpec.asset('assets/images/icons8-friends-50.png'),
   ];
 
-  static const List<String> _labels = ['Posts', 'Versus', 'Friends'];
+  static const List<String> _labels = ['Posts', 'Versus', 'Leaderboard', 'Friends'];
 
   static const double _iconSize = 26;
 

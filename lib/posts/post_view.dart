@@ -19,6 +19,7 @@ import 'package:welcometothedisco/widgets/once_builders.dart';
 import 'package:welcometothedisco/widgets/net_image.dart';
 import 'package:welcometothedisco/utils/user_message.dart';
 import 'package:welcometothedisco/friends/open_profile.dart';
+import 'package:welcometothedisco/friends/confirm_unfollow.dart';
 import 'package:welcometothedisco/widgets/moderation_menu.dart';
 import 'package:welcometothedisco/services/moderation_service.dart';
 
@@ -607,18 +608,37 @@ class _FollowPillState extends State<_FollowPill> {
     super.dispose();
   }
 
+  /// Follow, or (from "Following") unfollow after confirming.
   Future<void> _handleTap() async {
-    if (_following || _loading) return;
+    if (_loading) return;
+    final following = _following;
+    if (following &&
+        !await confirmUnfollow(context, widget.authorUsername)) {
+      return;
+    }
+    if (!mounted) return;
     setState(() => _loading = true);
     try {
-      await FirebaseService.addFriend(
-        friendUid: widget.authorUid,
-        friendUsername: widget.authorUsername,
-        friendAvatarPath: widget.authorAvatarPath,
-      );
-      if (mounted) setState(() => _following = true);
-    } catch (_) {
-      // Real state reconciles via the user stream above.
+      if (following) {
+        await FirebaseService.removeFriend(widget.authorUid);
+      } else {
+        await FirebaseService.addFriend(
+          friendUid: widget.authorUid,
+          friendUsername: widget.authorUsername,
+          friendAvatarPath: widget.authorAvatarPath,
+        );
+      }
+      if (mounted) setState(() => _following = !following);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(userMessage(e,
+            fallback: following
+                ? "Couldn't unfollow. Please try again."
+                : "Couldn't follow. Please try again.")),
+        backgroundColor: AppTheme.gradientEnd.withValues(alpha: 0.85),
+        behavior: SnackBarBehavior.floating,
+      ));
     } finally {
       if (mounted) setState(() => _loading = false);
     }

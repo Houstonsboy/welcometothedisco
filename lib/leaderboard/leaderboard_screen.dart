@@ -440,7 +440,7 @@ class _EntityAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = isArtist ? BorderRadius.circular(999) : BorderRadius.circular(6);
     final initials = name.trim().isNotEmpty
-        ? name.trim().split(' ').take(2).map((w) => w[0].toUpperCase()).join()
+        ? name.trim().split(RegExp(r'\s+')).take(2).map((w) => w[0].toUpperCase()).join()
         : '?';
 
     return Container(
